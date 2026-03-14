@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Requests\Api\V1;
+
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+
+class ParameterRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        $parameterId = $this->route('parameter')?->id;
+
+        return [
+            'code' => 'required|string|max:50|unique:parameters,code,'.$parameterId,
+            'parameter_code' => 'nullable|string|max:50',
+            'name' => 'required|string|max:255',
+            'threshold' => 'nullable|numeric|min:0',
+            'unit' => 'required|string|max:20',
+            'formula' => 'nullable|string|max:500',
+            'normalize' => 'nullable|string|max:500',
+            'correction' => 'boolean',
+            'adjust' => 'nullable|string|max:500',
+            'constant' => 'nullable|numeric',
+            'color' => 'nullable|string|max:20',
+            'modbus_address' => 'nullable|integer|min:0',
+            'modbus_datatype' => 'nullable|string|max:20',
+            'modbus_register_type' => 'nullable|string|max:20',
+            'status' => 'required|in:active,inactive,maintenance',
+            'cerobong_id' => 'required|integer|exists:cerobongs,id',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'code.required' => 'Kode parameter wajib diisi',
+            'code.unique' => 'Kode parameter sudah digunakan',
+            'name.required' => 'Nama parameter wajib diisi',
+            'threshold.numeric' => 'Threshold harus berupa angka',
+            'threshold.min' => 'Threshold tidak boleh negatif',
+            'unit.required' => 'Satuan unit wajib diisi',
+            'status.required' => 'Status wajib diisi',
+            'status.in' => 'Status harus salah dari: active, inactive, maintenance',
+            'cerobong_id.required' => 'Cerobong wajib dipilih',
+            'cerobong_id.exists' => 'Cerobong tidak ditemukan',
+            'correction.boolean' => 'Correction harus bernilai boolean',
+            'constant.numeric' => 'Constant harus berupa angka',
+        ];
+    }
+
+    protected function failedValidation(Validator $validator): void
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $validator->errors(),
+            ], 422)
+        );
+    }
+}

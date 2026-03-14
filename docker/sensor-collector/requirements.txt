@@ -1,0 +1,17 @@
+# Modbus library (use 2.x for device_id parameter support)
+pymodbus>=2.5.0,<3.0.0
+
+# PostgreSQL driver
+psycopg2-binary>=2.9.9
+
+# YAML config parser
+pyyaml>=6.0.1
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# Logging
+colorlog>=6.7.0
+
+# Scheduling (optional, for cron-like tasks)
+schedule>=1.2.0

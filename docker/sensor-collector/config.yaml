@@ -1,0 +1,124 @@
+sensor:
+  ip: "172.16.201.132"
+  port: 502
+  unit_id: 1
+  timeout: 3
+  retry_attempts: 3
+  retry_delay: 5
+
+database:
+  # Docker environment with host network mode
+  host: "localhost"
+  port: 5432
+
+  database: "qdb"
+  user: "admin"
+  password: "quest"
+
+collector:
+  interval_seconds: 5
+  stack_id: "1"
+  log_level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_file: "logs/collector.log"
+  max_log_size_mb: 100
+  backup_count: 5
+
+parameters:
+  # Using HOLDING REGISTERS (3100-3150 range) - from production config
+  - code: "SO2"
+    register: 3150
+    data_type: "float"
+    description: "Sulfur Dioxide"
+    unit: "mg/Nm³"
+    scale: 1.0
+
+  - code: "NOx"
+    register: 3112
+    data_type: "float"
+    description: "Nitrogen Oxides"
+    unit: "mg/Nm³"
+    scale: 1.0
+
+  - code: "O2"
+    register: 3114
+    data_type: "float"
+    description: "Oxygen"
+    unit: "%"
+    scale: 1.0
+
+  - code: "PM"
+    register: 3100
+    data_type: "float"
+    description: "Particulate Matter"
+    unit: "mg/Nm³"
+    scale: 1.0
+
+  - code: "Hg"
+    register: 3106
+    data_type: "float"
+    description: "Mercury"
+    unit: "mg/Nm³"
+    scale: 1.0
+
+  - code: "CO2"
+    register: 3124
+    data_type: "float"
+    description: "Carbon Dioxide"
+    unit: "%"
+    scale: 1.0
+
+  - code: "Laju_alir"
+    register: 3102
+    data_type: "float"
+    description: "Flow Rate"
+    unit: "m³/s"
+    scale: 1.0
+
+  - code: "NO"
+    register: 3108
+    data_type: "float"
+    description: "Nitric Oxide"
+    unit: "mg/Nm³"
+    scale: 1.0
+
+  - code: "NO2"
+    register: 3110
+    data_type: "float"
+    description: "Nitrogen Dioxide"
+    unit: "mg/Nm³"
+    scale: 1.0
+
+  - code: "CO"
+    register: 3126
+    data_type: "float"
+    description: "Carbon Monoxide"
+    unit: "mg/Nm³"
+    scale: 1.0
+
+  - code: "Flow"
+    register: 3102
+    data_type: "float"
+    description: "Flow Velocity"
+    unit: "m/s"
+    scale: 1.0
+
+  - code: "Temp"
+    register: 3122
+    data_type: "float"
+    description: "Temperature"
+    unit: "°C"
+    scale: 1.0
+
+  - code: "Humidity"
+    register: 3104
+    data_type: "float"
+    description: "Humidity"
+    unit: "%"
+    scale: 1.0
+
+  - code: "Pressure"
+    register: 3118
+    data_type: "float"
+    description: "Pressure"
+    unit: "kPa"
+    scale: 1.0

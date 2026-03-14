@@ -1,0 +1,187 @@
+services:
+  # ==================================================
+  # MARIADB - Application Data Storage (cems) (DOCKER)
+  # ==================================================
+  mariadb:
+    image: mariadb:11
+    container_name: daz-mariadb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_secret}
+      MYSQL_DATABASE: das_laravel
+      MYSQL_USER: daz_user
+      MYSQL_PASSWORD: daz_pass
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    networks:
+      - daz-shared-network
+    healthcheck:
+      test: [ "CMD", "/usr/local/bin/healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command:
+      - "--max-allowed-packet=128M"
+
+  # ==================================================
+  # REDIS - Cache & Queue (DOCKER)
+  # ==================================================
+  redis:
+    image: redis:7-alpine
+    container_name: daz-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - daz-shared-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================================================
+  # LARAVEL APP - Main Application (DOCKER)
+  # ==================================================
+  daz-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: daz-laravel
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./storage/app:/var/www/storage/app
+    networks:
+      - daz-shared-network
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # App Configuration
+      - APP_NAME=DAZ
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - APP_KEY=${APP_KEY}
+      - APP_URL=http://localhost:8080
+
+      # MariaDB Connection (DOCKER - Internal)
+      - DB_CONNECTION=mysql
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - DB_DATABASE=das_laravel
+      - DB_USERNAME=daz_user
+      - DB_PASSWORD=daz_pass
+
+      # PostgreSQL qdb Connection (DOCKER - External)
+      - DB_POSTGRES_HOST=daz-postgres-qdb
+      - DB_POSTGRES_PORT=5432
+      - DB_POSTGRES_DATABASE=qdb
+      - DB_POSTGRES_USER=admin
+      - DB_POSTGRES_PASSWORD=quest
+
+      # Redis Configuration (DOCKER)
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=null
+
+      # Cache Configuration
+      - CACHE_DRIVER=redis
+      - QUEUE_CONNECTION=redis
+      - SESSION_DRIVER=database
+
+  # ==================================================
+  # NGINX - Reverse Proxy (DOCKER)
+  # ==================================================
+  daz-nginx:
+    image: nginx:alpine
+    container_name: daz-nginx
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - daz-shared-network
+    depends_on:
+      daz-app:
+        condition: service_started
+
+  # ==================================================
+  # LARAVEL HORIZON - Queue Worker (DOCKER)
+  # ==================================================
+  daz-horizon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: daz-horizon
+    restart: unless-stopped
+    command: php artisan horizon
+    env_file:
+      - .env.docker
+    volumes:
+      - ./:/var/www
+      - ./storage/logs:/var/www/storage/logs
+    networks:
+      - daz-shared-network
+    depends_on:
+      redis:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "pgrep -f 'artisan horizon' || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    environment:
+      # App Configuration
+      - APP_NAME=DAZ
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - APP_KEY=${APP_KEY}
+      - APP_URL=http://localhost:8081
+
+      # MariaDB Connection (DOCKER - Internal)
+      - DB_CONNECTION=mysql
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - DB_DATABASE=das_laravel
+      - DB_USERNAME=daz_user
+      - DB_PASSWORD=daz_pass
+
+      # PostgreSQL qdb Connection (DOCKER - External)
+      - DB_POSTGRES_HOST=daz-postgres-qdb
+      - DB_POSTGRES_PORT=5432
+      - DB_POSTGRES_DATABASE=qdb
+      - DB_POSTGRES_USER=admin
+      - DB_POSTGRES_PASSWORD=quest
+
+      # Redis Configuration (DOCKER)
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=null
+
+      # Cache Configuration
+      - CACHE_DRIVER=redis
+      - QUEUE_CONNECTION=redis
+      - SESSION_DRIVER=database
+
+networks:
+  daz-shared-network:
+    external: true
+
+volumes:
+  mariadb-data:
+    driver: local
+  redis-data:
+    driver: local

@@ -1,0 +1,70 @@
+services:
+  # ==================================================
+  # POSTGRESQL QDB - Sensor Raw Data Storage (DOCKER)
+  # ==================================================
+  postgres-qdb:
+    image: postgres:16-alpine
+    container_name: daz-postgres-qdb
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: qdb
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: quest
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/sql/init-postgres.sql:/docker-entrypoint-initdb.d/01-init.sql
+    networks:
+      - daz-shared-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d qdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================================================
+  # SENSOR COLLECTOR - Modbus TCP to PostgreSQL (DOCKER)
+  # ==================================================
+  sensor-collector:
+    build:
+      context: ./docker/sensor-collector
+      dockerfile: Dockerfile
+    container_name: daz-sensor-collector
+    restart: unless-stopped
+    network_mode: host  # Use host network to reach external sensor at 172.16.201.132
+    environment:
+      # Sensor configuration
+      - SENSOR_IP=172.16.201.132
+      - SENSOR_PORT=502
+      - SENSOR_UNIT_ID=1
+
+      # Database configuration (use localhost since we're on host network)
+      - DB_HOST=localhost
+      - DB_PORT=5432
+      - DB_NAME=qdb
+      - DB_USER=admin
+      - DB_PASSWORD=quest
+
+      # Collector configuration
+      - COLLECTOR_INTERVAL=5
+      - COLLECTOR_STACK_ID=1
+      - LOG_LEVEL=INFO
+    volumes:
+      # Persist logs to host
+      - ./logs/sensor-collector:/app/logs
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /app/logs/collector.log && test $(($(date +%s) - $(stat -c %Y /app/logs/collector.log))) -lt 60"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  daz-shared-network:
+    external: true
+
+volumes:
+  postgres-data:
+    driver: local
