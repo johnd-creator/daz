@@ -4,7 +4,9 @@ namespace App\Observers;
 
 use App\Models\Parameter;
 use App\Models\ParameterFormulaHistory;
+use App\Services\TrendingService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Request;
 
 /**
@@ -27,7 +29,6 @@ class ParameterObserver
      */
     public function updating(Parameter $parameter): void
     {
-        // Check jika ada perubahan di formula-related fields
         $formulaFields = ['normalize', 'adjust', 'constant', 'correction', 'formula'];
         $isFormulaChanged = false;
 
@@ -39,7 +40,7 @@ class ParameterObserver
         }
 
         // Jika tidak ada perubahan formula, skip
-        if (!$isFormulaChanged) {
+        if (! $isFormulaChanged) {
             return;
         }
 
@@ -65,8 +66,16 @@ class ParameterObserver
      */
     public function updated(Parameter $parameter): void
     {
-        // Check jika ada perubahan di formula-related fields
-        $formulaFields = ['normalize', 'adjust', 'constant', 'correction', 'formula'];
+        $formulaFields = [
+            'normalize',
+            'adjust',
+            'constant',
+            'correction',
+            'formula',
+            'legacy_normalization_enabled',
+            'legacy_normalize_formula',
+            'legacy_maintenance_enabled',
+        ];
         $isFormulaChanged = false;
 
         foreach ($formulaFields as $field) {
@@ -77,17 +86,23 @@ class ParameterObserver
         }
 
         // Jika tidak ada perubahan formula, skip
-        if (!$isFormulaChanged) {
+        if (! $isFormulaChanged) {
             return;
         }
 
         // Log perubahan untuk debugging
         // Note: Gunakan Laravel Log facade, bukan echo/print
-        \Log::info('Parameter formula updated', [
+        Log::info('Parameter formula updated', [
             'parameter_id' => $parameter->id,
             'parameter_code' => $parameter->code,
             'user_id' => Auth::id(),
             'changes' => $parameter->getDirty(),
         ]);
+
+        $stackId = $parameter->cerobong()->value('stack_id');
+
+        if ($stackId) {
+            app(TrendingService::class)->clearTrendingCache($stackId);
+        }
     }
 }

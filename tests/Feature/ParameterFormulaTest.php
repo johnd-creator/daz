@@ -4,10 +4,11 @@ use App\Models\Cerobong;
 use App\Models\Parameter;
 use App\Models\ParameterFormulaHistory;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use function Pest\Laravel\{assertDatabaseHas, putJson, postJson};
 
-uses(Tests\TestCase::class, RefreshDatabase::class);
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\patchJson;
+use function Pest\Laravel\postJson;
+use function Pest\Laravel\putJson;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
@@ -27,7 +28,7 @@ beforeEach(function () {
 });
 
 test('user can update parameter formulas', function () {
-    $response = putJson('/api/v1/parameters/' . $this->parameter->id, [
+    $response = patchJson('/api/v1/parameters/'.$this->parameter->id.'/formula', [
         'normalize' => '$value * 0.95',
         'adjust' => '$value + 10',
         'constant' => 5,
@@ -35,9 +36,10 @@ test('user can update parameter formulas', function () {
         'formula' => '$value * 1.1',
     ]);
 
-    $response->assertStatus(200);
+    $response->assertSuccessful()
+        ->assertJsonPath('success', true);
 
-    $this->assertDatabaseHas('parameters', [
+    assertDatabaseHas('parameters', [
         'id' => $this->parameter->id,
         'normalize' => '$value * 0.95',
         'adjust' => '$value + 10',
@@ -54,15 +56,24 @@ test('formula history is tracked when formulas are updated', function () {
         'constant' => 0,
     ]);
 
-    putJson('/api/v1/parameters/' . $this->parameter->id, [
+    patchJson('/api/v1/parameters/'.$this->parameter->id.'/formula', [
         'normalize' => '$value * 0.9',
         'adjust' => '$value + 10',
     ]);
 
-    $this->assertDatabaseHas('parameter_formula_history', [
+    assertDatabaseHas('parameter_formula_history', [
         'parameter_id' => $this->parameter->id,
         'normalize' => '$value * 1',
     ]);
+});
+
+test('full parameter update still requires complete payload', function () {
+    $response = putJson('/api/v1/parameters/'.$this->parameter->id, [
+        'normalize' => '$value * 0.95',
+    ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['code', 'name', 'unit', 'status', 'cerobong_id']);
 });
 
 test('user can validate formula syntax', function () {
@@ -114,7 +125,7 @@ test('user can test formula with sample value', function () {
         'adjust' => '$value + 10',
     ]);
 
-    $response = postJson('/api/v1/parameters/' . $this->parameter->id . '/test-formula', [
+    $response = postJson('/api/v1/parameters/'.$this->parameter->id.'/test-formula', [
         'value' => 100,
         'context' => ['O2' => 7],
     ]);
@@ -134,7 +145,7 @@ test('user can preview formula impact on historical data', function () {
     // Create some test data in PostgreSQL would go here
     // For now, just test the endpoint exists
 
-    $response = $this->get('/api/v1/parameters/' . $this->parameter->id . '/preview-formula?sample_size=50');
+    $response = $this->get('/api/v1/parameters/'.$this->parameter->id.'/preview-formula?sample_size=50');
 
     $response->assertStatus(200);
 });
@@ -144,7 +155,7 @@ test('user can get formula change history', function () {
     $this->parameter->update(['normalize' => '$value * 1']);
     $this->parameter->update(['normalize' => '$value * 0.9']);
 
-    $response = $this->get('/api/v1/parameters/' . $this->parameter->id . '/formula-history');
+    $response = $this->get('/api/v1/parameters/'.$this->parameter->id.'/formula-history');
 
     $response->assertStatus(200)
         ->assertJson([
@@ -175,7 +186,7 @@ test('user can rollback to previous formula version', function () {
     ]);
 
     // Rollback
-    $response = postJson('/api/v1/parameters/' . $this->parameter->id . '/rollback-formula', [
+    $response = postJson('/api/v1/parameters/'.$this->parameter->id.'/rollback-formula', [
         'history_id' => $historyEntry->id,
         'change_reason' => 'Test rollback',
     ]);
@@ -203,7 +214,7 @@ test('rollback creates a new history entry', function () {
 
     // Update and rollback
     $this->parameter->update(['normalize' => '$value * 0.9']);
-    postJson('/api/v1/parameters/' . $this->parameter->id . '/rollback-formula', [
+    postJson('/api/v1/parameters/'.$this->parameter->id.'/rollback-formula', [
         'history_id' => $historyEntry->id,
     ]);
 
@@ -213,13 +224,13 @@ test('rollback creates a new history entry', function () {
 });
 
 test('user can get parameters by cerobong', function () {
-    $response = $this->get('/api/v1/parameters/by-cerobong/' . $this->cerobong->id);
+    $response = $this->get('/api/v1/parameters/by-cerobong/'.$this->cerobong->id);
 
     $response->assertStatus(200);
 });
 
 test('user can get active parameters by cerobong', function () {
-    $response = $this->get('/api/v1/parameters/active/by-cerobong/' . $this->cerobong->id);
+    $response = $this->get('/api/v1/parameters/active/by-cerobong/'.$this->cerobong->id);
 
     $response->assertStatus(200);
 });

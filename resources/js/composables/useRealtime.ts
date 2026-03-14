@@ -1,6 +1,6 @@
+import axios from 'axios';
 import { ref } from 'vue';
 import type { DashboardRealtime, CerobongStatus } from '@/types/dashboard';
-import axios from 'axios';
 
 export function useRealtime(stackId?: string) {
     const data = ref<DashboardRealtime | null>(null);

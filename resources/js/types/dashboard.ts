@@ -9,6 +9,43 @@ export interface DashboardSummary {
   cerobongs: Record<string, CerobongInfo>;
 }
 
+export interface DashboardMetadata {
+  total_cerobongs: number;
+  total_parameters: number;
+  cerobongs: Record<string, CerobongInfo>;
+}
+
+export interface DashboardLiveData {
+  active_cerobongs: number;
+  maintenance_cerobongs: number;
+  broken_cerobongs: number;
+  alerts: Alert[];
+  latest_readings: Record<string, Record<string, SensorReading | null>>;
+  sensor_status_by_cerobong: Record<string, SensorConnectionInfo>;
+  last_updated: string;
+  meta: DashboardLiveMeta;
+}
+
+export interface DashboardLiveMeta {
+  data_status: 'ok' | 'degraded';
+  error_code?: 'qdb_unavailable' | 'pipeline_unavailable';
+  last_successful_at?: string | null;
+}
+
+export type SensorConnectionStatus = 'connected' | 'disconnected' | 'unknown';
+
+export interface SensorConnectionInfo {
+  sensor_status: SensorConnectionStatus;
+  last_sensor_reading_at: string | null;
+  sensor_stale_seconds: number | null;
+  transformation_status?: 'ok' | 'failed' | 'unknown';
+}
+
+export type DashboardPriorityLevel = 'critical' | 'warning' | 'normal';
+export type DashboardCardVariant = 'compact' | 'expanded';
+export type DashboardSurfaceVariant = 'instrument' | 'hero' | 'panel';
+export type DashboardMetricVariant = 'default' | 'top-metric';
+
 export interface Alert {
   cerobong: string;
   message: string;
@@ -107,6 +144,9 @@ export interface SparklineData {
 
 export interface RawParameterValue {
   value_raw: number;
-  value_final: number;
+  value_normalisasi?: number | null;
+  value_correction?: number | null;
+  value_final: number | null;
+  transformation_status?: 'ok' | 'failed';
   waktu: string;
 }

@@ -2,31 +2,53 @@ import { onUnmounted, ref } from 'vue';
 
 export function usePolling(callback: () => void | Promise<void>, interval: number = 5000) {
     const isActive = ref(true);
-    let timer: ReturnType<typeof setInterval> | null = null;
+    const isRunning = ref(false);
+    let timer: ReturnType<typeof setTimeout> | null = null;
 
-    const start = () => {
-        if (timer) {
-            clearInterval(timer);
+    const clearTimer = () => {
+        if (!timer) {
+            return;
         }
 
-        timer = setInterval(async () => {
-            if (isActive.value) {
+        clearTimeout(timer);
+        timer = null;
+    };
+
+    const scheduleNextTick = () => {
+        clearTimer();
+
+        if (!isActive.value) {
+            return;
+        }
+
+        timer = setTimeout(async () => {
+            if (!isActive.value || isRunning.value) {
+                scheduleNextTick();
+                return;
+            }
+
+            isRunning.value = true;
+            try {
                 await callback();
+            } finally {
+                isRunning.value = false;
+                scheduleNextTick();
             }
         }, interval);
     };
 
+    const start = () => {
+        isActive.value = true;
+        scheduleNextTick();
+    };
+
     const stop = () => {
-        if (timer) {
-            clearInterval(timer);
-            timer = null;
-        }
         isActive.value = false;
+        clearTimer();
     };
 
     const resume = () => {
         if (!isActive.value) {
-            isActive.value = true;
             start();
         }
     };
@@ -39,6 +61,7 @@ export function usePolling(callback: () => void | Promise<void>, interval: numbe
 
     return {
         isActive,
+        isRunning,
         start,
         stop,
         resume,

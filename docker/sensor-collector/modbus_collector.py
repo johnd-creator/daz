@@ -6,12 +6,16 @@ dan menyimpan ke PostgreSQL qdb.data_realtime
 """
 
 import logging
+import json
+import os
 import signal
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Any
+from urllib import request as urllib_request
+from urllib.error import URLError, HTTPError
 
 import yaml
 from pymodbus.client.sync import ModbusTcpClient
@@ -48,6 +52,15 @@ class ModbusCollector:
         try:
             with open(config_file, 'r') as f:
                 config = yaml.safe_load(f)
+            config.setdefault('app', {})
+            config['app']['normalize_api_url'] = os.getenv(
+                'NORMALIZE_API_URL',
+                config['app'].get('normalize_api_url', 'http://localhost:8081/api/v1/collector/transform-batch')
+            )
+            config['app']['timeout'] = int(os.getenv(
+                'APP_API_TIMEOUT',
+                str(config['app'].get('timeout', 5))
+            ))
             return config
         except Exception as e:
             print(f"Error loading config: {e}")
@@ -157,42 +170,82 @@ class ModbusCollector:
             self.logger.error(f"Exception reading {param_config['code']}: {e}")
             return None
 
-    def save_to_database(self, param_code: str, value: float):
-        """Save parameter value to database"""
+    def transform_batch(self, readings: Dict[str, float], waktu: datetime) -> Dict[str, Dict[str, Any]]:
+        """Transform raw sensor readings via Laravel pipeline before storing to qdb"""
+        api_url = self.config['app']['normalize_api_url']
+        timeout = self.config['app']['timeout']
+        payload = {
+            'stack_id': self.config['collector']['stack_id'],
+            'waktu': waktu.isoformat(),
+            'readings': readings,
+        }
+
+        request = urllib_request.Request(
+            api_url,
+            data=json.dumps(payload).encode('utf-8'),
+            headers={'Content-Type': 'application/json'},
+            method='POST',
+        )
+
+        try:
+            with urllib_request.urlopen(request, timeout=timeout) as response:
+                body = json.loads(response.read().decode('utf-8'))
+
+            if not body.get('success'):
+                raise RuntimeError(body.get('message', 'Normalize API returned unsuccessful response'))
+
+            return body.get('data', {})
+        except (HTTPError, URLError, TimeoutError, RuntimeError, json.JSONDecodeError) as error:
+            self.logger.error(f"Normalize API request failed: {error}")
+            return {
+                code: {
+                    'value': value,
+                    'value_normalisasi': None,
+                    'value_correction': None,
+                    'value_final': None,
+                    'transformation_status': 'failed',
+                    'waktu': waktu.strftime('%Y-%m-%d %H:%M:%S'),
+                }
+                for code, value in readings.items()
+            }
+
+    def save_batch_to_database(self, transformed_readings: Dict[str, Dict[str, Any]], waktu: datetime):
+        """Save transformed parameter batch to database"""
         try:
             cursor = self.db_conn.cursor()
-
-            # Prepare data
             stack_id = self.config['collector']['stack_id']
-            waktu = datetime.now()
-
-            # Insert into data_realtime
             sql = """
                 INSERT INTO data_realtime (
                     parameter_code, stack_id,
-                    value, value_normalisasi, value_correction, value_final,
+                    value, value_normalisasi, value_correction, value_final, transformation_status,
                     waktu
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             """
+            rows = []
 
-            cursor.execute(sql, (
-                param_code,
-                stack_id,
-                value,           # value (raw)
-                value,           # value_normalisasi (same for now)
-                0.0,             # value_correction (no correction yet)
-                value,           # value_final (same for now)
-                waktu
-            ))
+            for param_code, values in transformed_readings.items():
+                rows.append((
+                    param_code,
+                    stack_id,
+                    float(values.get('value', 0.0)),
+                    None if values.get('value_normalisasi') is None else float(values.get('value_normalisasi')),
+                    None if values.get('value_correction') is None else float(values.get('value_correction')),
+                    None if values.get('value_final') is None else float(values.get('value_final')),
+                    values.get('transformation_status', 'ok'),
+                    waktu,
+                ))
 
-            self.logger.debug(f"Saved {param_code}={value} to database")
+            cursor.executemany(sql, rows)
+            self.logger.debug(f"Saved {len(rows)} transformed readings to database")
 
         except Exception as e:
-            self.logger.error(f"Failed to save {param_code} to database: {e}")
+            self.logger.error(f"Failed to save transformed batch to database: {e}")
 
     def collect_data(self):
         """Collect data from all parameters"""
         self.logger.info("Starting data collection cycle...")
+        readings: Dict[str, float] = {}
+        waktu = datetime.now()
 
         for param in self.config['parameters']:
             try:
@@ -205,12 +258,14 @@ class ModbusCollector:
                     value = 0.0
 
                 # Save to database
-                self.save_to_database(param['code'], value)
+                readings[param['code']] = value
 
             except Exception as e:
                 self.logger.error(f"Error processing {param['code']}: {e}")
-                # Save 0 on error
-                self.save_to_database(param['code'], 0.0)
+                readings[param['code']] = 0.0
+
+        transformed = self.transform_batch(readings, waktu)
+        self.save_batch_to_database(transformed, waktu)
 
         self.logger.info("Data collection cycle completed")
 

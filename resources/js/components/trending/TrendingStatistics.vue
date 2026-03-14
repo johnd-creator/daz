@@ -24,16 +24,6 @@ const formatValue = (value: number | null): string => {
     }
     return value.toFixed(2);
 };
-
-const getPercentageColor = (percentage: number): string => {
-    if (percentage > 10) {
-        return 'text-red-500';
-    }
-    if (percentage < -10) {
-        return 'text-green-500';
-    }
-    return 'text-muted-foreground';
-};
 </script>
 
 <template>

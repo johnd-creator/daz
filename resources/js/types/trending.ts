@@ -1,27 +1,68 @@
+export type TrendingResolution = 'raw' | '5min' | '1hour' | '1day';
+export type TrendingDataSource = 'qdb_raw_formula' | 'sensor_data';
+
+export interface TrendingOptionParameter {
+    code: string;
+    name: string;
+    unit: string;
+    color: string;
+    threshold: number | null;
+}
+
+export interface TrendingOptionCerobong {
+    id: number;
+    code: string;
+    name: string;
+    stack_id: string;
+    status: string;
+    parameters: TrendingOptionParameter[];
+}
+
+export interface TrendingOptionsResponse {
+    data: {
+        cerobongs: TrendingOptionCerobong[];
+        default_stack_id: string | null;
+    };
+}
+
 export interface TrendingDataRequest {
     stack_id: string;
     parameters: string[];
     from: string;
     to: string;
-    resolution?: 'raw' | '5min' | '1hour' | '1day';
+    resolution?: TrendingResolution;
     cache?: boolean;
 }
 
+export interface TrendPoint {
+    timestamp: string;
+    value: number;
+}
+
+export interface TrendSeries {
+    parameter_code: string;
+    name: string;
+    unit: string;
+    color: string;
+    threshold: number | null;
+    points: TrendPoint[];
+}
+
+export interface TrendingMeta {
+    stack_id: string;
+    parameters: string[];
+    from: string;
+    to: string;
+    resolution: TrendingResolution;
+    total_points: number;
+    data_mode: 'adjusted';
+    data_source: TrendingDataSource;
+    execution_time_ms: number;
+}
+
 export interface TrendingDataResponse {
-    data: {
-        timestamps: string[];
-        [parameterCode: string]: number[] | string[];
-    };
-    meta: {
-        stack_id: string;
-        parameters: string[];
-        from: string;
-        to: string;
-        resolution: string;
-        total_points: number;
-        table_used: string;
-        execution_time_ms: number;
-    };
+    data: TrendSeries[];
+    meta: TrendingMeta;
 }
 
 export interface TrendingStatisticsRequest {
@@ -29,6 +70,7 @@ export interface TrendingStatisticsRequest {
     parameters: string[];
     from: string;
     to: string;
+    resolution?: TrendingResolution;
 }
 
 export interface TrendingStatisticsResponse {
@@ -40,6 +82,9 @@ export interface TrendingStatisticsResponse {
         parameters: string[];
         from: string;
         to: string;
+        resolution: TrendingResolution;
+        data_mode: 'adjusted';
+        data_source: TrendingDataSource;
         execution_time_ms: number;
     };
 }
@@ -66,7 +111,7 @@ export interface TrendingCompareRequest {
     period1_end: string;
     period2_start: string;
     period2_end: string;
-    resolution?: 'raw' | '5min' | '1hour' | '1day';
+    resolution?: TrendingResolution;
 }
 
 export interface TrendingCompareResponse {
@@ -84,7 +129,9 @@ export interface TrendingCompareResponse {
             from: string;
             to: string;
         };
-        resolution: string;
+        resolution: TrendingResolution;
+        data_mode: 'adjusted';
+        data_source: TrendingDataSource;
         execution_time_ms: number;
     };
 }
@@ -107,9 +154,4 @@ export interface PeriodStats {
     count: number;
 }
 
-export interface Parameter {
-    code: string;
-    name: string;
-    unit: string;
-    color: string;
-}
+export type Parameter = TrendingOptionParameter;

@@ -7,7 +7,7 @@ services:
     container_name: daz-postgres-qdb
     restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "${QDB_PORT:-5432}:5432"
     environment:
       POSTGRES_DB: qdb
       POSTGRES_USER: admin
@@ -42,10 +42,12 @@ services:
 
       # Database configuration (use localhost since we're on host network)
       - DB_HOST=localhost
-      - DB_PORT=5432
+      - DB_PORT=${QDB_PORT:-5432}
       - DB_NAME=qdb
       - DB_USER=admin
       - DB_PASSWORD=quest
+      - NORMALIZE_API_URL=http://localhost:8081/api/v1/collector/transform-batch
+      - APP_API_TIMEOUT=5
 
       # Collector configuration
       - COLLECTOR_INTERVAL=5

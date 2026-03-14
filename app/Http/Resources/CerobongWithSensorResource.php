@@ -42,6 +42,8 @@ class CerobongWithSensorResource extends JsonResource
             ->selectRaw('DISTINCT ON (parameter_code) parameter_code, value_final, waktu')
             ->where('stack_id', $this->stack_id)
             ->whereIn('parameter_code', $parameters)
+            ->where('transformation_status', 'ok')
+            ->whereNotNull('value_final')
             ->orderBy('parameter_code')
             ->orderBy('waktu', 'desc')
             ->get()
@@ -66,6 +68,7 @@ class CerobongWithSensorResource extends JsonResource
     {
         // Hg requires 4 decimal places, others use 2
         $decimals = $parameterCode === 'Hg' ? 4 : 2;
+
         return round($value, $decimals);
     }
 }

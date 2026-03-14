@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { onMounted, ref } from 'vue';
 import axios from 'axios';
-import AppLayout from '@/layouts/AppLayout.vue';
+import { onMounted, ref } from 'vue';
+import FormulaEditor from '@/components/parameters/FormulaEditor.vue';
+import FormulaHistoryList from '@/components/parameters/FormulaHistoryList.vue';
+import FormulaSandbox from '@/components/parameters/FormulaSandbox.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     Dialog,
     DialogContent,
@@ -16,9 +15,10 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import FormulaEditor from '@/components/parameters/FormulaEditor.vue';
-import FormulaSandbox from '@/components/parameters/FormulaSandbox.vue';
-import FormulaHistoryList from '@/components/parameters/FormulaHistoryList.vue';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 interface Parameter {
@@ -81,12 +81,34 @@ const validationErrors = ref<{
     adjust?: string[];
     formula?: string[];
 }>({});
+const saveError = ref<string | null>(null);
+const saveFieldErrors = ref<Record<string, string[]>>({});
 
 const openEditDialog = (param: Parameter) => {
     editingParameter.value = JSON.parse(JSON.stringify(param)); // Deep copy
     isDialogOpen.value = true;
     activeTab.value = 'configuration';
     validationErrors.value = {};
+    saveError.value = null;
+    saveFieldErrors.value = {};
+};
+
+const toNullableString = (value: string | null) => {
+    if (value === null) {
+        return null;
+    }
+
+    const trimmedValue = value.trim();
+
+    return trimmedValue === '' ? null : trimmedValue;
+};
+
+const toNullableNumber = (value: number | string | null) => {
+    if (value === null || value === '') {
+        return null;
+    }
+
+    return Number(value);
 };
 
 const saveParameter = async () => {
@@ -101,20 +123,24 @@ const saveParameter = async () => {
     }
 
     saving.value = true;
+    saveError.value = null;
+    saveFieldErrors.value = {};
     try {
-        await axios.put(`/api/v1/parameters/${editingParameter.value.id}`, {
-            normalize: editingParameter.value.normalize,
-            adjust: editingParameter.value.adjust,
-            constant: editingParameter.value.constant,
+        await axios.patch(`/api/v1/parameters/${editingParameter.value.id}/formula`, {
+            normalize: toNullableString(editingParameter.value.normalize),
+            adjust: toNullableString(editingParameter.value.adjust),
+            constant: toNullableNumber(editingParameter.value.constant),
             correction: editingParameter.value.correction,
-            formula: editingParameter.value.formula,
+            formula: toNullableString(editingParameter.value.formula),
             color: editingParameter.value.color,
         });
         await fetchParameters();
         isDialogOpen.value = false;
-    } catch (err) {
+    } catch (err: any) {
         console.error('Failed to update parameter', err);
-        alert('Failed to save parameter. Please try again.');
+        saveFieldErrors.value = err.response?.data?.errors ?? {};
+        saveError.value = Object.values(saveFieldErrors.value).flat()[0] || err.response?.data?.message || 'Failed to save parameter. Please try again.';
+        activeTab.value = 'configuration';
     } finally {
         saving.value = false;
     }
@@ -261,6 +287,10 @@ onMounted(() => {
                         <!-- Tab 1: Formula Configuration -->
                         <TabsContent value="configuration" class="space-y-4 mt-4">
                             <div class="space-y-4">
+                                <div v-if="saveError" class="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+                                    {{ saveError }}
+                                </div>
+
                                 <!-- Normalize Formula -->
                                 <FormulaEditor
                                     v-model="editingParameter.normalize"
@@ -293,6 +323,9 @@ onMounted(() => {
                                         placeholder="0.00"
                                     />
                                 </div>
+                                <p v-if="saveFieldErrors.constant?.[0]" class="text-sm text-red-600 dark:text-red-400">
+                                    {{ saveFieldErrors.constant[0] }}
+                                </p>
 
                                 <!-- Main Formula -->
                                 <FormulaEditor
@@ -318,6 +351,9 @@ onMounted(() => {
                                         </label>
                                     </div>
                                 </div>
+                                <p v-if="saveFieldErrors.correction?.[0]" class="text-sm text-red-600 dark:text-red-400">
+                                    {{ saveFieldErrors.correction[0] }}
+                                </p>
 
                                 <!-- Color Picker -->
                                 <div class="grid grid-cols-4 items-center gap-4">
@@ -329,6 +365,9 @@ onMounted(() => {
                                         class="col-span-3 h-10 p-1"
                                     />
                                 </div>
+                                <p v-if="saveFieldErrors.color?.[0]" class="text-sm text-red-600 dark:text-red-400">
+                                    {{ saveFieldErrors.color[0] }}
+                                </p>
                             </div>
 
                             <!-- Validation Summary -->

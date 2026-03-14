@@ -13,7 +13,7 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class ReportDataExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithTitle
+class ReportDataExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping, WithTitle
 {
     use Exportable;
 
@@ -34,43 +34,40 @@ class ReportDataExport implements FromQuery, WithHeadings, WithMapping, ShouldAu
 
         // Based on aggregation level, query from different tables
         if ($aggregation === 'daily') {
-            $query = DB::connection('pgsql_qdb')
-                ->table('data_5min')
+            $query = SensorData::query()
                 ->select(
                     'stack_id',
                     'parameter_code',
                     DB::raw('DATE(waktu) as waktu'),
-                    DB::raw('AVG(value_final) as value_final'),
-                    DB::raw('MAX(value_final) as max_value'),
-                    DB::raw('MIN(value_final) as min_value'),
-                    DB::raw('COUNT(*) as count')
+                    DB::raw('AVG(avg_value) as value_final'),
+                    DB::raw('MAX(max_value) as max_value'),
+                    DB::raw('MIN(min_value) as min_value'),
+                    DB::raw('SUM(count) as count')
                 )
                 ->whereBetween('waktu', [$startDate, $endDate])
                 ->groupBy('stack_id', 'parameter_code', DB::raw('DATE(waktu)'))
                 ->orderBy('waktu');
         } elseif ($aggregation === 'hourly') {
-            $query = DB::connection('pgsql_qdb')
-                ->table('data_5min')
+            $query = SensorData::query()
                 ->select(
                     'stack_id',
                     'parameter_code',
-                    DB::raw('DATE_TRUNC(\'hour\', waktu) as waktu'),
-                    DB::raw('AVG(value_final) as value_final'),
-                    DB::raw('MAX(value_final) as max_value'),
-                    DB::raw('MIN(value_final) as min_value'),
-                    DB::raw('COUNT(*) as count')
+                    DB::raw("DATE_FORMAT(waktu, '%Y-%m-%d %H:00:00') as waktu"),
+                    DB::raw('AVG(avg_value) as value_final'),
+                    DB::raw('MAX(max_value) as max_value'),
+                    DB::raw('MIN(min_value) as min_value'),
+                    DB::raw('SUM(count) as count')
                 )
                 ->whereBetween('waktu', [$startDate, $endDate])
-                ->groupBy('stack_id', 'parameter_code', DB::raw('DATE_TRUNC(\'hour\', waktu)'))
+                ->groupBy('stack_id', 'parameter_code', DB::raw("DATE_FORMAT(waktu, '%Y-%m-%d %H:00:00')"))
                 ->orderBy('waktu');
         } elseif ($aggregation === '5min') {
-            $query = DB::connection('pgsql_qdb')
-                ->table('data_5min')
+            $query = SensorData::query()
                 ->select(
                     'stack_id',
                     'parameter_code',
                     'waktu',
-                    'value_final'
+                    DB::raw('avg_value as value_final')
                 )
                 ->whereBetween('waktu', [$startDate, $endDate])
                 ->orderBy('waktu');
@@ -85,6 +82,8 @@ class ReportDataExport implements FromQuery, WithHeadings, WithMapping, ShouldAu
                     'value_final'
                 )
                 ->whereBetween('waktu', [$startDate, $endDate])
+                ->where('transformation_status', 'ok')
+                ->whereNotNull('value_final')
                 ->orderBy('waktu');
         }
 

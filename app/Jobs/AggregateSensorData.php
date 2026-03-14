@@ -6,7 +6,6 @@ use App\Models\Cerobong;
 use App\Models\Config;
 use App\Models\Parameter;
 use App\Models\SensorData;
-use App\Services\FormulaEvaluationService;
 use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -99,55 +98,16 @@ class AggregateSensorData implements ShouldQueue
             return;
         }
 
-        // Apply FormulaEvaluationService to raw data
-        // ====================================================================
-        // KONSEP: Apply formula pipeline (normalize → adjust → constant → correction)
-        // ke setiap raw data point sebelum calculate statistics
-        $formulaService = new FormulaEvaluationService();
-        $processedValues = [];
-        $totalFormulaTime = 0;
+        $processedValues = $data
+            ->pluck('value_final')
+            ->filter(fn ($value): bool => $value !== null)
+            ->map(fn ($value): float => (float) $value)
+            ->values();
 
-        foreach ($data as $item) {
-            $formulaStartTime = microtime(true);
-
-            // Get raw value (prioritize value_raw over value_final)
-            $rawValue = $item->value_raw ?? $item->value_final;
-
-            // Prepare context variables untuk correction
-            $context = [
-                'O2' => $item->O2 ?? 7, // Default O2 value jika tidak available
-                'threshold' => $parameter->threshold,
-                'constant' => $parameter->constant ?? 0,
-            ];
-
-            try {
-                // Apply full formula pipeline
-                $processedValue = $formulaService->applyFormulas(
-                    $rawValue,
-                    $parameter,
-                    $context
-                );
-
-                $processedValues[] = $processedValue;
-
-                $formulaTime = (microtime(true) - $formulaStartTime) * 1000;
-                $totalFormulaTime += $formulaTime;
-            } catch (\Exception $e) {
-                // Jika formula evaluation fails, gunakan raw value
-                Log::warning("Formula evaluation failed for {$parameter->code}", [
-                    'raw_value' => $rawValue,
-                    'error' => $e->getMessage(),
-                ]);
-
-                $processedValues[] = $rawValue;
-            }
-        }
-
-        // Calculate statistics dari processed values
-        $avgValue = count($processedValues) > 0 ? array_sum($processedValues) / count($processedValues) : 0;
-        $minValue = count($processedValues) > 0 ? min($processedValues) : 0;
-        $maxValue = count($processedValues) > 0 ? max($processedValues) : 0;
-        $count = count($processedValues);
+        $avgValue = $processedValues->isNotEmpty() ? (float) $processedValues->avg() : 0.0;
+        $minValue = $processedValues->isNotEmpty() ? (float) $processedValues->min() : 0.0;
+        $maxValue = $processedValues->isNotEmpty() ? (float) $processedValues->max() : 0.0;
+        $count = $processedValues->count();
 
         $waktu = $from->format('Y-m-d H:i:00');
 
@@ -170,7 +130,6 @@ class AggregateSensorData implements ShouldQueue
                 'avg_value' => $avgValue,
                 'count' => $count,
                 'duration_ms' => round($duration, 2),
-                'formula_time_ms' => round($totalFormulaTime, 2),
             ]);
         } else {
             SensorData::create([
@@ -190,18 +149,6 @@ class AggregateSensorData implements ShouldQueue
                 'avg_value' => $avgValue,
                 'count' => $count,
                 'duration_ms' => round($duration, 2),
-                'formula_time_ms' => round($totalFormulaTime, 2),
-            ]);
-        }
-
-        // Performance monitoring
-        $avgFormulaTime = $count > 0 ? $totalFormulaTime / $count : 0;
-
-        if ($avgFormulaTime > 10) {
-            Log::alert("Slow formula evaluation detected", [
-                'parameter' => $parameter->code,
-                'avg_time_ms' => round($avgFormulaTime, 2),
-                'total_time_ms' => round($totalFormulaTime, 2),
             ]);
         }
     }

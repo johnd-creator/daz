@@ -13,8 +13,16 @@ class ParameterResource extends JsonResource
             'id' => $this->id,
             'code' => $this->code,
             'parameter_code' => $this->parameter_code, // Kode legacy
+            'legacy_normalization_enabled' => (bool) $this->legacy_normalization_enabled,
+            'legacy_normalize_formula' => $this->legacy_normalize_formula,
+            'legacy_maintenance_enabled' => (bool) $this->legacy_maintenance_enabled,
             'name' => $this->name,
             'threshold' => (string) $this->threshold, // Cast to string untuk precision
+            'thresholds' => [
+                'warning' => $this->warning_threshold !== null ? (string) $this->warning_threshold : null,
+                'critical' => $this->critical_threshold !== null ? (string) $this->critical_threshold : null,
+                'maintenance' => $this->maintenance_threshold !== null ? (string) $this->maintenance_threshold : null,
+            ],
             'unit' => $this->unit,
             'formula' => $this->formula,
             'normalize' => $this->normalize,

@@ -70,7 +70,7 @@ services:
       - APP_ENV=local
       - APP_DEBUG=true
       - APP_KEY=${APP_KEY}
-      - APP_URL=http://localhost:8080
+      - APP_URL=http://localhost:8081
 
       # MariaDB Connection (DOCKER - Internal)
       - DB_CONNECTION=mysql
@@ -81,7 +81,7 @@ services:
       - DB_PASSWORD=daz_pass
 
       # PostgreSQL qdb Connection (DOCKER - External)
-      - DB_POSTGRES_HOST=daz-postgres-qdb
+      - DB_POSTGRES_HOST=postgres-qdb
       - DB_POSTGRES_PORT=5432
       - DB_POSTGRES_DATABASE=qdb
       - DB_POSTGRES_USER=admin
@@ -138,7 +138,7 @@ services:
       mariadb:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD-SHELL", "pgrep -f 'artisan horizon' || exit 1" ]
+      test: [ "CMD-SHELL", "php artisan horizon:status | grep -q 'running'" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -160,7 +160,7 @@ services:
       - DB_PASSWORD=daz_pass
 
       # PostgreSQL qdb Connection (DOCKER - External)
-      - DB_POSTGRES_HOST=daz-postgres-qdb
+      - DB_POSTGRES_HOST=postgres-qdb
       - DB_POSTGRES_PORT=5432
       - DB_POSTGRES_DATABASE=qdb
       - DB_POSTGRES_USER=admin

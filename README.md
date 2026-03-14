@@ -25,6 +25,62 @@ docker network create daz-shared-network
 docker compose -f docker-compose.data.yml up -d
 docker compose -f docker-compose.app.yml up -d
 
+## ✅ Runtime Verification Runbook (Ordered Startup)
+
+Gunakan urutan ini agar dashboard realtime tidak gagal saat polling:
+
+```bash
+# 0) Pastikan network ada
+docker network create daz-shared-network || true
+
+# 1) Start DATA stack dulu (postgres-qdb + sensor-collector)
+docker compose -f docker-compose.data.yml up -d
+
+# 2) Verifikasi DATA stack healthy
+docker compose -f docker-compose.data.yml ps
+
+# 3) Start APP stack (laravel + nginx + mariadb + redis + horizon)
+docker compose -f docker-compose.app.yml up -d
+
+# 4) Verifikasi APP stack healthy
+docker compose -f docker-compose.app.yml ps
+
+# 5) Cek endpoint dari dalam container app
+docker exec daz-laravel php -r 'echo file_get_contents("http://daz-nginx/api/v1/dashboard/summary");'
+docker exec daz-laravel php -r '$ctx=stream_context_create(["http"=>["ignore_errors"=>true]]); echo file_get_contents("http://daz-nginx/api/v1/dashboard/live", false, $ctx);'
+```
+
+Jika `postgres-qdb` belum running/healthy, endpoint `/api/v1/dashboard/live` akan masuk mode **degraded** (tetap 200, tanpa crash UI).
+Jika host port `5432` bentrok dengan service lain, override port qdb:
+
+```bash
+export QDB_PORT=15432
+docker compose -f docker-compose.data.yml up -d
+```
+
+## ✅ Frontend Runtime Mode (Static Build)
+
+Project ini distandarkan ke mode static build untuk Docker (`public/build`):
+
+```bash
+npm run build
+```
+
+Jika perubahan frontend belum terlihat di browser, ulangi `npm run build` lalu hard refresh.
+
+## ✅ Console Error Triage Policy
+
+Error berikut biasanya **bukan** dari aplikasi:
+- `content_script.js`
+- `chrome-extension://...`
+- `Could not establish connection. Receiving end does not exist`
+- `createSMSG` dari extension background script
+
+Untuk validasi error aplikasi:
+1. Uji di Incognito tanpa extension, atau profile browser bersih.
+2. Anggap error app-valid hanya jika origin-nya `localhost:8081`, asset `public/build`, atau endpoint `/api/v1/...`.
+3. Cek log container (`daz-nginx`, `daz-laravel`) untuk konfirmasi server-side issue.
+
 
 
 ## 🏗️ Architecture Overview
@@ -128,36 +184,39 @@ docker compose -f docker-compose.app.yml up -d
 ### Setup & Run
 
 ```bash
-# 1. Clone repository (if needed)
-# cd /path/to/project
+# 1. Masuk folder project
+cd /home/john-d/Documents/Archive/daz
 
-# 2. Build & start containers
-docker-compose up -d
+# 2. Pastikan network shared tersedia
+docker network create daz-shared-network || true
 
-# 3. Wait for services to be healthy (~30 seconds)
-docker-compose ps
+# 3. Start data stack dulu (qdb + collector)
+docker compose -f docker-compose.data.yml up -d
 
-# 4. Run migrations
-docker-compose exec daz-app php artisan migrate
+# 4. Start app stack
+docker compose -f docker-compose.app.yml up -d
 
-# 5. Seed database
-docker-compose exec daz-app php artisan db:seed
+# 5. Verifikasi container
+docker compose -f docker-compose.data.yml ps postgres-qdb sensor-collector
+docker compose -f docker-compose.app.yml ps
 
-# 6. Check logs
-docker-compose logs -f daz-app
+# 6. Build frontend static assets (mode Docker)
+npm run build
 
-# 7. Access application
-# Open browser: http://localhost
+# 7. Akses aplikasi
+# Open browser: http://localhost:8081
 ```
 
 ### Stop Services
 
 ```bash
 # Stop all containers
-docker-compose down
+docker compose -f docker-compose.app.yml down
+docker compose -f docker-compose.data.yml down
 
 # Stop & remove volumes (delete all data)
-docker-compose down -v
+docker compose -f docker-compose.app.yml down -v
+docker compose -f docker-compose.data.yml down -v
 ```
 
 ---

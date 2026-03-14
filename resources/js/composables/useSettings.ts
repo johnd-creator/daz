@@ -1,5 +1,5 @@
-import { ref, reactive } from 'vue'
 import axios from 'axios'
+import { ref } from 'vue'
 
 export interface Cerobong {
     id: number
@@ -41,14 +41,28 @@ export interface CerobongFormData {
 
 export interface ThresholdData {
     parameter_code: string
-    warning?: number
-    critical?: number
-    maintenance?: number
+    warning?: number | null
+    critical?: number | null
+    maintenance?: number | null
 }
+
+type ValidationErrors = Record<string, string[]>
 
 export function useSettings() {
     const loading = ref(false)
     const error = ref<string | null>(null)
+    const validationErrors = ref<ValidationErrors>({})
+
+    const normalizeError = (err: any, fallbackMessage: string) => {
+        const responseData = err.response?.data
+        const errors = (responseData?.errors ?? {}) as ValidationErrors
+        const firstMessage = Object.values(errors).flat()[0]
+
+        return {
+            message: firstMessage || responseData?.message || fallbackMessage,
+            errors,
+        }
+    }
 
     // Cerobong Management
     const cerobongs = ref<Cerobong[]>([])
@@ -66,7 +80,7 @@ export function useSettings() {
             cerobongs.value = response.data.data
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to fetch cerobongs'
+            error.value = normalizeError(err, 'Failed to fetch cerobongs').message
             throw err
         } finally {
             loading.value = false
@@ -81,7 +95,7 @@ export function useSettings() {
             const response = await axios.get(`/api/v1/cerobongs/${id}`)
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to fetch cerobong'
+            error.value = normalizeError(err, 'Failed to fetch cerobong').message
             throw err
         } finally {
             loading.value = false
@@ -97,7 +111,9 @@ export function useSettings() {
             await fetchCerobongs() // Refresh list
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to create cerobong'
+            const normalized = normalizeError(err, 'Failed to create cerobong')
+            error.value = normalized.message
+            validationErrors.value = normalized.errors
             throw err
         } finally {
             loading.value = false
@@ -113,7 +129,9 @@ export function useSettings() {
             await fetchCerobongs() // Refresh list
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to update cerobong'
+            const normalized = normalizeError(err, 'Failed to update cerobong')
+            error.value = normalized.message
+            validationErrors.value = normalized.errors
             throw err
         } finally {
             loading.value = false
@@ -128,7 +146,7 @@ export function useSettings() {
             await axios.delete(`/api/v1/cerobongs/${id}`)
             await fetchCerobongs() // Refresh list
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to delete cerobong'
+            error.value = normalizeError(err, 'Failed to delete cerobong').message
             throw err
         } finally {
             loading.value = false
@@ -144,7 +162,9 @@ export function useSettings() {
             await fetchCerobongs() // Refresh list
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to update cerobong status'
+            const normalized = normalizeError(err, 'Failed to update cerobong status')
+            error.value = normalized.message
+            validationErrors.value = normalized.errors
             throw err
         } finally {
             loading.value = false
@@ -163,7 +183,9 @@ export function useSettings() {
             await fetchCerobongs() // Refresh list
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to toggle maintenance'
+            const normalized = normalizeError(err, 'Failed to toggle maintenance')
+            error.value = normalized.message
+            validationErrors.value = normalized.errors
             throw err
         } finally {
             loading.value = false
@@ -181,7 +203,9 @@ export function useSettings() {
             await fetchCerobongs() // Refresh list
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to toggle KLHK export'
+            const normalized = normalizeError(err, 'Failed to toggle KLHK export')
+            error.value = normalized.message
+            validationErrors.value = normalized.errors
             throw err
         } finally {
             loading.value = false
@@ -194,6 +218,7 @@ export function useSettings() {
     const fetchThresholds = async (filters?: { cerobong_id?: number; status?: string }) => {
         loading.value = true
         error.value = null
+        validationErrors.value = {}
 
         try {
             const params = new URLSearchParams()
@@ -204,7 +229,7 @@ export function useSettings() {
             parameters.value = response.data.data
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to fetch thresholds'
+            error.value = normalizeError(err, 'Failed to fetch thresholds').message
             throw err
         } finally {
             loading.value = false
@@ -214,12 +239,13 @@ export function useSettings() {
     const getThreshold = async (parameterCode: string) => {
         loading.value = true
         error.value = null
+        validationErrors.value = {}
 
         try {
             const response = await axios.get(`/api/v1/thresholds/${parameterCode}`)
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to fetch threshold'
+            error.value = normalizeError(err, 'Failed to fetch threshold').message
             throw err
         } finally {
             loading.value = false
@@ -229,13 +255,16 @@ export function useSettings() {
     const updateThreshold = async (parameterCode: string, data: Omit<ThresholdData, 'parameter_code'>) => {
         loading.value = true
         error.value = null
+        validationErrors.value = {}
 
         try {
             const response = await axios.put(`/api/v1/thresholds/${parameterCode}`, data)
             await fetchThresholds() // Refresh list
             return response.data.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to update threshold'
+            const normalized = normalizeError(err, 'Failed to update threshold')
+            error.value = normalized.message
+            validationErrors.value = normalized.errors
             throw err
         } finally {
             loading.value = false
@@ -245,13 +274,16 @@ export function useSettings() {
     const batchUpdateThresholds = async (thresholds: ThresholdData[]) => {
         loading.value = true
         error.value = null
+        validationErrors.value = {}
 
         try {
             const response = await axios.post('/api/v1/thresholds/batch', { thresholds })
             await fetchThresholds() // Refresh list
             return response.data
         } catch (err: any) {
-            error.value = err.response?.data?.message || 'Failed to batch update thresholds'
+            const normalized = normalizeError(err, 'Failed to batch update thresholds')
+            error.value = normalized.message
+            validationErrors.value = normalized.errors
             throw err
         } finally {
             loading.value = false
@@ -261,6 +293,7 @@ export function useSettings() {
     return {
         loading,
         error,
+        validationErrors,
         cerobongs,
         parameters,
         fetchCerobongs,

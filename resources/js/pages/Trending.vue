@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { onMounted, ref, computed } from 'vue';
+import TrendingChart from '@/components/trending/TrendingChart.vue';
+import TrendingControls from '@/components/trending/TrendingControls.vue';
+import TrendingParameters from '@/components/trending/TrendingParameters.vue';
+import TrendingStatistics from '@/components/trending/TrendingStatistics.vue';
+import { useTrending } from '@/composables/useTrending';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { trending } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
-import { useTrending } from '@/composables/useTrending';
-import TrendingChart from '@/components/trending/TrendingChart.vue';
-import TrendingControls from '@/components/trending/TrendingControls.vue';
-import TrendingStatistics from '@/components/trending/TrendingStatistics.vue';
-import TrendingParameters from '@/components/trending/TrendingParameters.vue';
+import type { TrendingResolution } from '@/types/trending';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -22,11 +23,13 @@ const {
     error,
     chartData,
     statistics,
-    metadata,
     parameters,
     stackId,
     resolution,
     dateRange,
+    availableCerobongs,
+    availableParameters,
+    loadOptions,
     fetchTrendingData,
     fetchStatistics,
     refresh,
@@ -34,33 +37,27 @@ const {
     isParameterSelected,
     executionTime,
     totalPoints,
-    tableUsed,
+    dataSource,
+    dataMode,
 } = useTrending();
 
-const showStatistics = ref(false);
 const activeTab = ref<'chart' | 'statistics'>('chart');
 
-const availableParameters = [
-    { code: 'SO2', name: 'Sulfur Dioxide', unit: 'mg/Nm³', color: '#ef4444' },
-    { code: 'NOx', name: 'Nitrogen Oxides', unit: 'mg/Nm³', color: '#f97316' },
-    { code: 'O2', name: 'Oxygen', unit: '%', color: '#3b82f6' },
-    { code: 'PM', name: 'Particulate Matter', unit: 'mg/Nm³', color: '#8b5cf6' },
-    { code: 'Hg', name: 'Mercury', unit: 'mg/Nm³', color: '#06b6d4' },
-    { code: 'CO2', name: 'Carbon Dioxide', unit: '%', color: '#10b981' },
-    { code: 'Laju_alir', name: 'Flow Rate', unit: 'Nm³/h', color: '#ec4899' },
-];
-
 const selectedParameterInfo = computed(() => {
-    return availableParameters.filter(param => isParameterSelected(param.code));
+    return availableParameters.value.filter(param => isParameterSelected(param.code));
 });
 
 const handleParameterToggle = (paramCode: string) => {
     toggleParameter(paramCode);
 };
 
+const handleStackChange = (newStackId: string) => {
+    stackId.value = newStackId;
+};
+
 const handleRefresh = async () => {
     await refresh();
-    if (showStatistics.value) {
+    if (activeTab.value === 'statistics') {
         await fetchStatistics();
     }
 };
@@ -69,18 +66,19 @@ const handleDateRangeChange = (newRange: { from: string; to: string }) => {
     dateRange.value = newRange;
 };
 
-const handleResolutionChange = (newResolution: 'raw' | '5min' | '1hour' | '1day') => {
+const handleResolutionChange = (newResolution: TrendingResolution) => {
     resolution.value = newResolution;
 };
 
 const handleApply = async () => {
     await fetchTrendingData();
-    if (showStatistics.value) {
+    if (activeTab.value === 'statistics') {
         await fetchStatistics();
     }
 };
 
 onMounted(async () => {
+    await loadOptions();
     await fetchTrendingData();
 });
 </script>
@@ -97,10 +95,12 @@ onMounted(async () => {
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-4">
                 <div class="lg:col-span-1">
                     <TrendingControls
+                        :available-stacks="availableCerobongs"
                         :stack-id="stackId"
                         :resolution="resolution"
                         :date-range="dateRange"
                         :loading="loading"
+                        @stack-change="handleStackChange"
                         @date-range-change="handleDateRangeChange"
                         @resolution-change="handleResolutionChange"
                         @apply="handleApply"
@@ -167,9 +167,7 @@ onMounted(async () => {
 
                         <div v-if="activeTab === 'chart'" class="rounded-lg border bg-card p-6">
                             <TrendingChart
-                                :key="selectedParameterInfo.map(p => p.code).sort().join(',')"
                                 :data="chartData"
-                                :parameters="selectedParameterInfo"
                                 :loading="loading"
                             />
                         </div>
@@ -188,7 +186,10 @@ onMounted(async () => {
                                     Total Points: <span class="font-semibold text-foreground">{{ totalPoints.toLocaleString() }}</span>
                                 </span>
                                 <span class="text-muted-foreground">
-                                    Table: <span class="font-semibold text-foreground">{{ tableUsed }}</span>
+                                    Source: <span class="font-semibold text-foreground">{{ dataSource }}</span>
+                                </span>
+                                <span class="text-muted-foreground">
+                                    Mode: <span class="font-semibold text-foreground">{{ dataMode }}</span>
                                 </span>
                             </div>
                             <div class="text-muted-foreground">

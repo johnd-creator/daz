@@ -1,9 +1,8 @@
 <script setup lang="ts">
+import { Calendar, FileDown, AlertTriangle } from 'lucide-vue-next';
 import { ref, onMounted } from 'vue';
-import { useReports } from '@/composables/useReports';
-import type { DailyReportData } from '@/composables/useReports';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,7 +21,8 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Calendar, FileDown, AlertTriangle } from 'lucide-vue-next';
+import type { DailyReportData } from '@/composables/useReports';
+import { useReports } from '@/composables/useReports';
 
 const { loading, fetchDailyReport } = useReports();
 

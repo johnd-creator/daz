@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\UpdateThresholdRequest;
 use App\Models\Parameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,21 +29,7 @@ class ThresholdsController extends Controller
 
         $parameters = $query->orderBy('code')->get();
 
-        $thresholds = $parameters->map(function ($parameter) {
-            $threshold = $parameter->threshold ? json_decode($parameter->threshold, true) : [];
-
-            return [
-                'id' => $parameter->id,
-                'parameter_code' => $parameter->code,
-                'parameter_name' => $parameter->name,
-                'unit' => $parameter->unit,
-                'thresholds' => [
-                    'warning' => $threshold['warning'] ?? null,
-                    'critical' => $threshold['critical'] ?? null,
-                    'maintenance' => $threshold['maintenance'] ?? null,
-                ],
-            ];
-        });
+        $thresholds = $parameters->map(fn (Parameter $parameter) => $this->transformParameterThreshold($parameter));
 
         return response()->json([
             'data' => $thresholds,
@@ -56,60 +43,40 @@ class ThresholdsController extends Controller
     {
         $parameter = Parameter::where('code', $parameterCode)->firstOrFail();
 
-        $threshold = $parameter->threshold ? json_decode($parameter->threshold, true) : [];
-
         return response()->json([
-            'data' => [
-                'id' => $parameter->id,
-                'parameter_code' => $parameter->code,
-                'parameter_name' => $parameter->name,
-                'unit' => $parameter->unit,
-                'thresholds' => [
-                    'warning' => $threshold['warning'] ?? null,
-                    'critical' => $threshold['critical'] ?? null,
-                    'maintenance' => $threshold['maintenance'] ?? null,
-                ],
-            ],
+            'data' => $this->transformParameterThreshold($parameter),
         ]);
     }
 
     /**
      * Update threshold for a parameter.
      */
-    public function update(Request $request, string $parameterCode): JsonResponse
+    public function update(UpdateThresholdRequest $request, string $parameterCode): JsonResponse
     {
         $parameter = Parameter::where('code', $parameterCode)->firstOrFail();
-
-        $validated = $request->validate([
-            'warning' => 'nullable|numeric|min:0',
-            'critical' => 'nullable|numeric|min:0',
-            'maintenance' => 'nullable|numeric|min:0',
-        ]);
-
-        // Get existing threshold
-        $existingThreshold = $parameter->threshold ? json_decode($parameter->threshold, true) : [];
-
-        // Merge with new values
-        $newThreshold = array_merge($existingThreshold, array_filter($validated, fn ($value) => $value !== null));
+        $validated = $request->validated();
+        $existingThresholds = $parameter->threshold_levels;
+        $warningThreshold = array_key_exists('warning', $validated) ? $validated['warning'] : $existingThresholds['warning'];
+        $criticalThreshold = array_key_exists('critical', $validated) ? $validated['critical'] : $existingThresholds['critical'];
+        $maintenanceThreshold = array_key_exists('maintenance', $validated) ? $validated['maintenance'] : $existingThresholds['maintenance'];
 
         $parameter->update([
-            'threshold' => json_encode($newThreshold),
+            'warning_threshold' => $warningThreshold,
+            'critical_threshold' => $criticalThreshold,
+            'maintenance_threshold' => $maintenanceThreshold,
+            'threshold' => $criticalThreshold,
         ]);
 
         Log::info('Parameter threshold updated', [
             'parameter_id' => $parameter->id,
             'parameter_code' => $parameter->code,
-            'thresholds' => $newThreshold,
+            'thresholds' => $parameter->threshold_levels,
             'user_id' => auth()->id(),
         ]);
 
         return response()->json([
             'message' => 'Threshold updated successfully',
-            'data' => [
-                'id' => $parameter->id,
-                'parameter_code' => $parameter->code,
-                'thresholds' => $newThreshold,
-            ],
+            'data' => $this->transformParameterThreshold($parameter->refresh()),
         ]);
     }
 
@@ -138,21 +105,17 @@ class ThresholdsController extends Controller
                         'parameter_code' => $thresholdData['parameter_code'],
                         'error' => 'Parameter not found',
                     ];
+
                     continue;
                 }
 
-                // Get existing threshold
-                $existingThreshold = $parameter->threshold ? json_decode($parameter->threshold, true) : [];
-
-                // Merge with new values
-                $newThreshold = array_merge($existingThreshold, array_filter([
-                    'warning' => $thresholdData['warning'] ?? null,
-                    'critical' => $thresholdData['critical'] ?? null,
-                    'maintenance' => $thresholdData['maintenance'] ?? null,
-                ], fn ($value) => $value !== null));
+                $existingThresholds = $parameter->threshold_levels;
 
                 $parameter->update([
-                    'threshold' => json_encode($newThreshold),
+                    'warning_threshold' => array_key_exists('warning', $thresholdData) ? $thresholdData['warning'] : $existingThresholds['warning'],
+                    'critical_threshold' => array_key_exists('critical', $thresholdData) ? $thresholdData['critical'] : $existingThresholds['critical'],
+                    'maintenance_threshold' => array_key_exists('maintenance', $thresholdData) ? $thresholdData['maintenance'] : $existingThresholds['maintenance'],
+                    'threshold' => array_key_exists('critical', $thresholdData) ? $thresholdData['critical'] : $existingThresholds['critical'],
                 ]);
 
                 $updatedCount++;
@@ -175,5 +138,16 @@ class ThresholdsController extends Controller
             'updated_count' => $updatedCount,
             'errors' => $errors,
         ]);
+    }
+
+    private function transformParameterThreshold(Parameter $parameter): array
+    {
+        return [
+            'id' => $parameter->id,
+            'parameter_code' => $parameter->code,
+            'parameter_name' => $parameter->name,
+            'unit' => $parameter->unit,
+            'thresholds' => $parameter->threshold_levels,
+        ];
     }
 }

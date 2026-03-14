@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\CollectorPipelineController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\TrendingController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,8 +37,12 @@ Route::prefix('v1')->group(function () {
 
     // Dashboard Summary
     // KONSEP: Ringkasan data untuk menampilkan di halaman dashboard utama
-    // Returns: Total cerobong, active status, latest readings, alerts
+    // Returns: Metadata cerobong + parameter untuk initial load
     Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
+
+    // Dashboard Live Readings
+    // KONSEP: Nilai sensor real-time + status ringkas untuk polling frontend
+    Route::get('/dashboard/live', [DashboardController::class, 'live']);
 
     // Dashboard Realtime
     // KONSEP: Data real-time lengkap untuk dashboard
@@ -60,6 +65,10 @@ Route::prefix('v1')->group(function () {
     // Query params: stack_id, parameters[], minutes (default: 10), resolution (raw/5min)
     Route::get('/dashboard/sparkline', [DashboardController::class, 'sparklineData']);
 
+    // Collector Transformation Pipeline
+    Route::post('/collector/transform-batch', [CollectorPipelineController::class, 'transformBatch']);
+    Route::get('/collector/status/{stackId}', [CollectorPipelineController::class, 'status']);
+
     // ==================================================
     // TRENDING/GRAPHING ENDPOINTS (OPTIMIZED!)
     // ==================================================
@@ -78,6 +87,7 @@ Route::prefix('v1')->group(function () {
     //   - cache (optional) - true/false (default: true, cache 5 min)
     // Use case: Grafik garis, area, bar chart
     // Performance: Gunakan cache jika data tidak berubah
+    Route::get('/trending/options', [TrendingController::class, 'options']);
     Route::get('/trending/data', [TrendingController::class, 'index']);
 
     // Trending Compare
@@ -99,13 +109,14 @@ Route::prefix('v1')->group(function () {
     // ==================================================
     // KONSEP: CRUD operations untuk konfigurasi parameter
     // Use case: Admin mengatur threshold, formula, dan adjustment
-    
+
     // Parameter CRUD
     Route::apiResource('parameters', \App\Http\Controllers\Api\V1\ParameterController::class);
-    
+
     // Additional Parameter Operations
     Route::get('/parameters/by-cerobong/{cerobongId}', [\App\Http\Controllers\Api\V1\ParameterController::class, 'byCerobong']);
     Route::get('/parameters/active/by-cerobong/{cerobongId}', [\App\Http\Controllers\Api\V1\ParameterController::class, 'getActiveByCerobong']);
+    Route::patch('/parameters/{parameter}/formula', [\App\Http\Controllers\Api\V1\ParameterController::class, 'updateFormula']);
     Route::post('/parameters/{id}/test-formula', [\App\Http\Controllers\Api\V1\ParameterController::class, 'testFormula']);
     Route::post('/parameters/bulk-update-status', [\App\Http\Controllers\Api\V1\ParameterController::class, 'bulkUpdateStatus']);
     Route::post('/parameters/{id}/duplicate', [\App\Http\Controllers\Api\V1\ParameterController::class, 'duplicate']);

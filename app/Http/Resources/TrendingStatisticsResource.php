@@ -17,6 +17,9 @@ class TrendingStatisticsResource extends JsonResource
                 'parameters' => $this['meta']['parameters'] ?? [],
                 'from' => $this['meta']['from'] ?? null,
                 'to' => $this['meta']['to'] ?? null,
+                'resolution' => $this['meta']['resolution'] ?? null,
+                'data_mode' => $this['meta']['data_mode'] ?? null,
+                'data_source' => $this['meta']['data_source'] ?? null,
                 'execution_time_ms' => $this['meta']['execution_time_ms'] ?? 0,
             ],
         ];

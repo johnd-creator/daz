@@ -1,15 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue';
 import * as echarts from 'echarts';
 import type { EChartsOption } from 'echarts';
-import type { Parameter } from '@/types/trending';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { TrendSeries } from '@/types/trending';
 
 interface Props {
-    data: {
-        timestamps: string[];
-        [parameterCode: string]: number[] | string[];
-    };
-    parameters: Parameter[];
+    data: TrendSeries[];
     loading?: boolean;
 }
 
@@ -20,32 +16,17 @@ const props = withDefaults(defineProps<Props>(), {
 const chartRef = ref<HTMLDivElement>();
 const chartInstance = ref<echarts.ECharts>();
 
-const getParameterColor = (paramCode: string): string => {
-    const param = props.parameters.find(p => p.code === paramCode);
-    return param?.color ?? '#3b82f6';
-};
-
-const getParameterName = (paramCode: string): string => {
-    const param = props.parameters.find(p => p.code === paramCode);
-    return param?.name ?? paramCode;
-};
-
-const getParameterUnit = (paramCode: string): string => {
-    const param = props.parameters.find(p => p.code === paramCode);
-    return param?.unit ?? '';
-};
-
 const chartOption = computed<EChartsOption>(() => {
-    if (!props.data.timestamps || props.data.timestamps.length === 0 || props.parameters.length === 0) {
+    if (props.data.length === 0) {
         return {};
     }
 
-    const series: EChartsOption['series'] = props.parameters
-        .filter(param => props.data[param.code] && Array.isArray(props.data[param.code]))
-        .map(param => ({
-            name: getParameterName(param.code),
+    const series: EChartsOption['series'] = props.data
+        .filter(seriesItem => seriesItem.points.length > 0)
+        .map(seriesItem => ({
+            name: seriesItem.name,
             type: 'line',
-            data: props.data[param.code] as number[],
+            data: seriesItem.points.map(point => [point.timestamp, point.value]),
             smooth: true,
             symbol: 'circle',
             symbolSize: 4,
@@ -53,7 +34,10 @@ const chartOption = computed<EChartsOption>(() => {
                 width: 2,
             },
             itemStyle: {
-                color: getParameterColor(param.code),
+                color: seriesItem.color,
+            },
+            emphasis: {
+                focus: 'series',
             },
         }));
 
@@ -75,14 +59,16 @@ const chartOption = computed<EChartsOption>(() => {
                 let tooltip = `<div class="font-semibold mb-2">${timestamp}</div>`;
 
                 params.forEach((param: any) => {
-                    const unit = getParameterUnit(param.seriesName);
+                    const seriesItem = props.data.find(item => item.name === param.seriesName);
+                    const unit = seriesItem?.unit ?? '';
+                    const value = Array.isArray(param.value) ? param.value[1] : param.value;
                     tooltip += `
                         <div class="flex items-center justify-between gap-4">
                             <span class="flex items-center gap-2">
                                 <span class="inline-block w-3 h-3 rounded-full" style="background-color: ${param.color}"></span>
                                 ${param.seriesName}:
                             </span>
-                            <span class="font-semibold">${param.value} ${unit}</span>
+                            <span class="font-semibold">${value} ${unit}</span>
                         </div>
                     `;
                 });
@@ -91,7 +77,7 @@ const chartOption = computed<EChartsOption>(() => {
             },
         },
         legend: {
-            data: props.parameters.map(p => p.name),
+            data: props.data.map(seriesItem => seriesItem.name),
             top: 10,
             left: 'center',
         },
@@ -103,9 +89,7 @@ const chartOption = computed<EChartsOption>(() => {
             containLabel: true,
         },
         xAxis: {
-            type: 'category',
-            boundaryGap: false,
-            data: props.data.timestamps,
+            type: 'time',
             axisLabel: {
                 formatter: (value: string) => {
                     const date = new Date(value);
@@ -166,34 +150,17 @@ onBeforeUnmount(() => {
 watch(
     () => props.data,
     (newData) => {
-        if (chartInstance.value && newData.timestamps.length > 0) {
-            chartInstance.value.setOption(chartOption.value);
+        if (!chartInstance.value) {
+            return;
         }
-    },
-    { deep: true }
-);
 
-watch(
-    () => props.parameters,
-    (newParams, oldParams) => {
-        if (chartInstance.value) {
-            if (newParams.length === 0) {
-                // Parameters cleared - completely clear chart
-                chartInstance.value.clear();
-                chartInstance.value.setOption({}, { lazyUpdate: false });
-            } else if (newParams.length !== oldParams?.length || !oldParams) {
-                // Parameters changed (added or removed) - force refresh
-                chartInstance.value.clear();
-                setTimeout(() => {
-                    if (chartInstance.value) {
-                        chartInstance.value.setOption(chartOption.value, { notMerge: true });
-                    }
-                }, 0);
-            } else {
-                // Parameters same, just update option
-                chartInstance.value.setOption(chartOption.value);
-            }
+        if (newData.length === 0) {
+            chartInstance.value.clear();
+
+            return;
         }
+
+        chartInstance.value.setOption(chartOption.value, { notMerge: true });
     },
     { deep: true }
 );

@@ -3,17 +3,26 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Parameter extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'code',
         'parameter_code', // Kode legacy untuk kompatibilitas
+        'legacy_normalization_enabled',
+        'legacy_normalize_formula',
+        'legacy_maintenance_enabled',
         'name',
         'threshold',
+        'warning_threshold',
+        'critical_threshold',
+        'maintenance_threshold',
         'unit',
         'formula',
         'normalize',      // Formula normalisasi
@@ -30,9 +39,25 @@ class Parameter extends Model
 
     protected $casts = [
         'threshold' => 'decimal:10',
+        'warning_threshold' => 'decimal:10',
+        'critical_threshold' => 'decimal:10',
+        'maintenance_threshold' => 'decimal:10',
         'constant' => 'decimal:10',
+        'legacy_normalization_enabled' => 'boolean',
+        'legacy_maintenance_enabled' => 'boolean',
         'correction' => 'boolean',
     ];
+
+    public function getThresholdLevelsAttribute(): array
+    {
+        return [
+            'warning' => $this->warning_threshold !== null ? (float) $this->warning_threshold : null,
+            'critical' => $this->critical_threshold !== null
+                ? (float) $this->critical_threshold
+                : ($this->threshold !== null ? (float) $this->threshold : null),
+            'maintenance' => $this->maintenance_threshold !== null ? (float) $this->maintenance_threshold : null,
+        ];
+    }
 
     public function cerobong(): BelongsTo
     {

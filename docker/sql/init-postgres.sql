@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS data_realtime (
     value DECIMAL(20, 10),                      -- Nilai mentah dari sensor
     value_normalisasi DECIMAL(20, 10),          -- Nilai setelah normalisasi
     value_correction DECIMAL(20, 10),           -- Nilai setelah koreksi
-    value_final DECIMAL(20, 10) NOT NULL,       -- Nilai akhir yang digunakan
+    value_final DECIMAL(20, 10),                -- Nilai akhir yang digunakan
+    transformation_status VARCHAR(20) NOT NULL DEFAULT 'ok',
     waktu TIMESTAMP NOT NULL,                   -- Timestamp pengukuran
     created_at TIMESTAMP DEFAULT NOW(),
 
@@ -168,6 +169,7 @@ SELECT DISTINCT ON (parameter_code, stack_id)
     value_normalisasi,
     value_correction,
     value_final,
+    transformation_status,
     waktu
 FROM data_realtime
 ORDER BY parameter_code, stack_id, waktu DESC;
@@ -183,3 +185,4 @@ COMMENT ON COLUMN data_realtime.value IS 'Raw value from sensor (before any proc
 COMMENT ON COLUMN data_realtime.value_normalisasi IS 'Value after normalization';
 COMMENT ON COLUMN data_realtime.value_correction IS 'Value after correction formula';
 COMMENT ON COLUMN data_realtime.value_final IS 'Final value sent to CEMS/KLHK';
+COMMENT ON COLUMN data_realtime.transformation_status IS 'Transformation result: ok, partial, or failed';

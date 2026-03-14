@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import type { TrendingOptionCerobong, TrendingResolution } from '@/types/trending';
 
 interface DateRange {
     from: string;
@@ -7,15 +8,17 @@ interface DateRange {
 }
 
 interface Props {
+    availableStacks: TrendingOptionCerobong[];
     stackId: string;
-    resolution: 'raw' | '5min' | '1hour' | '1day';
+    resolution: TrendingResolution;
     dateRange: DateRange;
     loading?: boolean;
 }
 
 interface Emits {
+    (e: 'stackChange', value: string): void;
     (e: 'dateRangeChange', value: DateRange): void;
-    (e: 'resolutionChange', value: 'raw' | '5min' | '1hour' | '1day'): void;
+    (e: 'resolutionChange', value: TrendingResolution): void;
     (e: 'apply'): void;
     (e: 'refresh'): void;
 }
@@ -26,6 +29,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<Emits>();
 
+const localStackId = ref(props.stackId);
 const localDateRange = ref({
     from: props.dateRange.from,
     to: props.dateRange.to,
@@ -68,11 +72,14 @@ const handleQuickRange = (range: { from: () => string; to: () => string }) => {
         from: range.from(),
         to: range.to(),
     };
+    emit('stackChange', localStackId.value);
     emit('dateRangeChange', localDateRange.value);
+    emit('resolutionChange', localResolution.value);
     emit('apply');
 };
 
 const handleApply = () => {
+    emit('stackChange', localStackId.value);
     emit('dateRangeChange', localDateRange.value);
     emit('resolutionChange', localResolution.value);
     emit('apply');
@@ -90,6 +97,31 @@ const formatDate = (dateString: string): string => {
         day: 'numeric',
     });
 };
+
+watch(
+    () => props.stackId,
+    (value) => {
+        localStackId.value = value;
+    }
+);
+
+watch(
+    () => props.resolution,
+    (value) => {
+        localResolution.value = value;
+    }
+);
+
+watch(
+    () => props.dateRange,
+    (value) => {
+        localDateRange.value = {
+            from: value.from,
+            to: value.to,
+        };
+    },
+    { deep: true }
+);
 </script>
 
 <template>
@@ -99,13 +131,19 @@ const formatDate = (dateString: string): string => {
 
             <div class="space-y-4">
                 <div>
-                    <label class="mb-2 block text-sm font-medium">Stack ID</label>
-                    <input
-                        type="text"
-                        :value="stackId"
-                        disabled
-                        class="w-full rounded-md border bg-muted px-3 py-2 text-sm"
-                    />
+                    <label class="mb-2 block text-sm font-medium">Cerobong</label>
+                    <select
+                        v-model="localStackId"
+                        class="w-full rounded-md border px-3 py-2 text-sm"
+                    >
+                        <option
+                            v-for="stack in availableStacks"
+                            :key="stack.stack_id"
+                            :value="stack.stack_id"
+                        >
+                            {{ stack.code }} - {{ stack.name }}
+                        </option>
+                    </select>
                 </div>
 
                 <div>
@@ -150,6 +188,10 @@ const formatDate = (dateString: string): string => {
                     >
                         {{ quick.label }}
                     </button>
+                </div>
+
+                <div class="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">
+                    {{ formatDate(localDateRange.from) }} - {{ formatDate(localDateRange.to) }}
                 </div>
 
                 <div class="flex gap-2">

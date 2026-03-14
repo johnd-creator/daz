@@ -15,6 +15,7 @@ return new class extends Migration
         // Refresh: Manual atau scheduled (setiap jam)
         // ==================================================
 
+        DB::connection('pgsql_qdb')->statement('DROP VIEW IF EXISTS v_latest_data');
         DB::connection('pgsql_qdb')->statement('
             -- ==================================================
             -- 1. LATEST DATA VIEW (All Parameters)

@@ -26,20 +26,18 @@ test('materialized views are created for performance', function () {
         ->where('matviewname', 'like', 'mv_%')
         ->get();
 
-    expect($views->count())->toBeGreaterThanOrEqual(3);
-    expect($views->pluck('matviewname')->toArray())->toContain('mv_trending_5min');
+    expect($views->count())->toBeGreaterThanOrEqual(2);
     expect($views->pluck('matviewname')->toArray())->toContain('mv_hourly_avg');
     expect($views->pluck('matviewname')->toArray())->toContain('mv_daily_avg');
 });
 
-test('trending service uses correct table based on resolution', function () {
+test('trending service uses correct data source based on resolution', function () {
     $service = app(TrendingService::class);
 
-    // Test resolution selection
-    expect($service->selectTableByResolution('raw'))->toBe('data_realtime');
-    expect($service->selectTableByResolution('5min'))->toBe('mv_trending_5min');
-    expect($service->selectTableByResolution('1hour'))->toBe('mv_hourly_avg');
-    expect($service->selectTableByResolution('1day'))->toBe('mv_daily_avg');
+    expect($service->selectDataSourceByResolution('raw'))->toBe('qdb_raw_formula');
+    expect($service->selectDataSourceByResolution('5min'))->toBe('sensor_data');
+    expect($service->selectDataSourceByResolution('1hour'))->toBe('sensor_data');
+    expect($service->selectDataSourceByResolution('1day'))->toBe('sensor_data');
 });
 
 test('cache key generation is unique per parameters', function () {
@@ -60,12 +58,5 @@ test('scheduler includes materialized view refresh', function () {
         return str_contains($event->description, 'materialized view');
     });
 
-    expect($refreshEvents)->toHaveCount(3);
-
-    $refresh5min = collect($schedule)->first(function ($event) {
-        return str_contains($event->description, 'Refresh 5min materialized view');
-    });
-
-    expect($refresh5min)->not->toBeNull();
-    expect($refresh5min->expression)->toBe('*/5 * * * *');
+    expect($refreshEvents)->toHaveCount(2);
 });

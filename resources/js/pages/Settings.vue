@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import { User, Lock, ShieldCheck, Palette, Flame, SlidersHorizontal } from 'lucide-vue-next';
 import { onMounted, ref, watch } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Heading } from '@/components/ui/heading';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppearanceSettings from '@/components/settings/AppearanceSettings.vue';
 import CerobongManager from '@/components/settings/CerobongManager.vue';
 import PasswordSettings from '@/components/settings/PasswordSettings.vue';
 import ProfileSettings from '@/components/settings/ProfileSettings.vue';
 import ThresholdManager from '@/components/settings/ThresholdManager.vue';
 import TwoFactorSettings from '@/components/settings/TwoFactorSettings.vue';
-import { User, Lock, ShieldCheck, Palette, Flame, SlidersHorizontal } from 'lucide-vue-next';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Heading } from '@/components/ui/heading';
+import AppLayout from '@/layouts/AppLayout.vue';
 
 const activeTab = ref('profile');
 

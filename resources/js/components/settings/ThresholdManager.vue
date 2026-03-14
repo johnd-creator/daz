@@ -1,9 +1,18 @@
 <script setup lang="ts">
+import { Pencil, RotateCcw } from 'lucide-vue-next';
 import { ref, onMounted } from 'vue';
-import { useSettings } from '@/composables/useSettings';
-import type { ParameterThreshold, ThresholdData } from '@/composables/useSettings';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     Table,
     TableBody,
@@ -12,28 +21,18 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Pencil, RotateCcw } from 'lucide-vue-next';
+import type { ParameterThreshold } from '@/composables/useSettings';
+import { useSettings } from '@/composables/useSettings';
 
-const { loading, parameters, fetchThresholds, updateThreshold, batchUpdateThresholds } = useSettings();
+const { loading, error, validationErrors, parameters, fetchThresholds, updateThreshold } = useSettings();
 
 const editDialogOpen = ref(false);
 const selectedParameter = ref<ParameterThreshold | null>(null);
-const formData = ref<ThresholdData>({
+const formData = ref({
     parameter_code: '',
-    warning: undefined,
-    critical: undefined,
-    maintenance: undefined,
+    warning: '',
+    critical: '',
+    maintenance: '',
 });
 
 onMounted(() => {
@@ -42,20 +41,36 @@ onMounted(() => {
 
 const openEditDialog = (parameter: ParameterThreshold) => {
     selectedParameter.value = parameter;
+    error.value = null;
+    validationErrors.value = {};
     formData.value = {
         parameter_code: parameter.parameter_code,
-        warning: parameter.thresholds.warning || undefined,
-        critical: parameter.thresholds.critical || undefined,
-        maintenance: parameter.thresholds.maintenance || undefined,
+        warning: parameter.thresholds.warning !== null ? String(parameter.thresholds.warning) : '',
+        critical: parameter.thresholds.critical !== null ? String(parameter.thresholds.critical) : '',
+        maintenance: parameter.thresholds.maintenance !== null ? String(parameter.thresholds.maintenance) : '',
     };
     editDialogOpen.value = true;
+};
+
+const parseThreshold = (value: string): number | null => {
+    if (value.trim() === '') {
+        return null;
+    }
+
+    const parsedValue = Number(value);
+
+    return Number.isFinite(parsedValue) ? parsedValue : null;
 };
 
 const handleSubmit = async () => {
     if (!selectedParameter.value) return;
 
     try {
-        await updateThreshold(selectedParameter.value.parameter_code, formData.value);
+        await updateThreshold(selectedParameter.value.parameter_code, {
+            warning: parseThreshold(formData.value.warning),
+            critical: parseThreshold(formData.value.critical),
+            maintenance: parseThreshold(formData.value.maintenance),
+        });
         editDialogOpen.value = false;
     } catch (error) {
         console.error('Failed to update threshold:', error);
@@ -73,6 +88,10 @@ const getSeverityBadge = (value: number | null, type: 'warning' | 'critical' | '
 
 <template>
     <div class="space-y-4">
+        <div v-if="error" class="rounded-md border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+            {{ error }}
+        </div>
+
         <div class="flex justify-end">
             <Button variant="outline" @click="fetchThresholds">
                 <RotateCcw class="mr-2 h-4 w-4" />
@@ -158,7 +177,7 @@ const getSeverityBadge = (value: number | null, type: 'warning' | 'critical' | '
                         <Label for="warning">Warning Threshold</Label>
                         <Input
                             id="warning"
-                            v-model.number="formData.warning"
+                            v-model="formData.warning"
                             type="number"
                             step="0.01"
                             placeholder="Set warning threshold"
@@ -166,12 +185,15 @@ const getSeverityBadge = (value: number | null, type: 'warning' | 'critical' | '
                         <p class="text-xs text-muted-foreground">
                             Value above this level will trigger a warning alert
                         </p>
+                        <p v-if="validationErrors.warning?.[0]" class="text-xs text-red-600 dark:text-red-400">
+                            {{ validationErrors.warning[0] }}
+                        </p>
                     </div>
                     <div class="grid gap-2">
                         <Label for="critical">Critical Threshold</Label>
                         <Input
                             id="critical"
-                            v-model.number="formData.critical"
+                            v-model="formData.critical"
                             type="number"
                             step="0.01"
                             placeholder="Set critical threshold"
@@ -179,18 +201,24 @@ const getSeverityBadge = (value: number | null, type: 'warning' | 'critical' | '
                         <p class="text-xs text-muted-foreground">
                             Value above this level will trigger a critical alert
                         </p>
+                        <p v-if="validationErrors.critical?.[0]" class="text-xs text-red-600 dark:text-red-400">
+                            {{ validationErrors.critical[0] }}
+                        </p>
                     </div>
                     <div class="grid gap-2">
                         <Label for="maintenance">Maintenance Threshold</Label>
                         <Input
                             id="maintenance"
-                            v-model.number="formData.maintenance"
+                            v-model="formData.maintenance"
                             type="number"
                             step="0.01"
                             placeholder="Set maintenance threshold"
                         />
                         <p class="text-xs text-muted-foreground">
                             Value above this level indicates maintenance is needed
+                        </p>
+                        <p v-if="validationErrors.maintenance?.[0]" class="text-xs text-red-600 dark:text-red-400">
+                            {{ validationErrors.maintenance[0] }}
                         </p>
                     </div>
                 </div>

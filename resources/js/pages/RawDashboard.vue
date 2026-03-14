@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { onMounted } from 'vue';
+import AlertCard from '@/components/dashboard/AlertCard.vue';
+import { useRawDashboard } from '@/composables/useDashboard';
+import { usePolling } from '@/composables/usePolling';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { raw } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
-import { useRawDashboard } from '@/composables/useDashboard';
-import { usePolling } from '@/composables/usePolling';
-import AlertCard from '@/components/dashboard/AlertCard.vue';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Raw Data', href: raw() },
@@ -118,7 +118,8 @@ onMounted(async () => {
                                         class="flex justify-between border-b border-green-200/50 py-2 last:border-0 dark:border-green-900/50"
                                     >
                                         <span class="font-medium">{{ param }}</span>
-                                        <span v-if="value" class="font-mono text-green-700 dark:text-green-300">{{ value.value_final }}</span>
+                                        <span v-if="value && value.value_final !== null" class="font-mono text-green-700 dark:text-green-300">{{ value.value_final }}</span>
+                                        <span v-else-if="value?.transformation_status === 'failed'" class="font-mono text-red-700 dark:text-red-300">FAILED</span>
                                         <span v-else class="text-muted-foreground">—</span>
                                     </div>
                                 </div>

@@ -23,6 +23,10 @@ collector:
   max_log_size_mb: 100
   backup_count: 5
 
+app:
+  normalize_api_url: "http://localhost:8081/api/v1/collector/transform-batch"
+  timeout: 5
+
 parameters:
   # Using HOLDING REGISTERS (3100-3150 range) - from production config
   - code: "SO2"

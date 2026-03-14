@@ -26,3 +26,8 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Sensor collector runtime artifacts
+/docker/sensor-collector/__pycache__/
+/docker/sensor-collector/*.pyc
+/logs/sensor-collector/

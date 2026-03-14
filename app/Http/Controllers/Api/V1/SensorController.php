@@ -4,9 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class SensorController extends Controller
 {
@@ -34,7 +33,7 @@ class SensorController extends Controller
      *   - Process value, correction value, threshold display
      *   - Refresh setiap 5 detik (via polling atau WebSocket)
      *
-     * @param string $stack_id ID cerobong (e.g., "1", "2")
+     * @param  string  $stack_id  ID cerobong (e.g., "1", "2")
      * @return \Illuminate\Http\JsonResponse
      */
     public function realtime($stack_id)
@@ -42,10 +41,10 @@ class SensorController extends Controller
         // KONSEP: Validasi input
         // Pastikan stack_id valid sebelum query database
         $validStackIds = ['1', '2', '3', '4', '5'];
-        if (!in_array($stack_id, $validStackIds)) {
+        if (! in_array($stack_id, $validStackIds, true)) {
             return response()->json([
                 'success' => false,
-                'message' => "Invalid stack_id. Must be one of: " . implode(', ', $validStackIds)
+                'message' => 'Invalid stack_id. Must be one of: '.implode(', ', $validStackIds),
             ], 400);
         }
 
@@ -68,7 +67,7 @@ class SensorController extends Controller
             //   3. Sort by waktu DESC (sudah terurut dari index)
             // Result: Direct index scan (O(log n)) bukan full table scan (O(n))
             // Performance: 100-1000x lebih cepat dari tanpa index!
-            
+
             $data = DB::connection('pgsql_qdb')
                 ->table('data_realtime')
                 ->where('parameter_code', $param)
@@ -82,7 +81,9 @@ class SensorController extends Controller
             if ($data) {
                 $sensorData[$param] = [
                     'value' => round($data->value, 2),
-                    'value_final' => round($data->value_final, 2),
+                    'value_normalisasi' => $data->value_normalisasi !== null ? round($data->value_normalisasi, 2) : null,
+                    'value_final' => $data->value_final !== null ? round($data->value_final, 2) : null,
+                    'transformation_status' => $data->transformation_status ?? 'ok',
                     'waktu' => $data->waktu,
                     'parameter_code' => $data->parameter_code,
                     'stack_id' => $data->stack_id,
@@ -123,7 +124,7 @@ class SensorController extends Controller
      *   - Overview data di header dashboard
      *   - Lighter load untuk database
      *
-     * @param string $stack_id ID cerobong
+     * @param  string  $stack_id  ID cerobong
      * @return \Illuminate\Http\JsonResponse
      */
     public function current($stack_id)
@@ -135,7 +136,7 @@ class SensorController extends Controller
         //   FROM data_realtime
         //   ORDER BY parameter_code, stack_id, waktu DESC
         // Result: 1 baris per parameter (data terbaru)
-        
+
         $data = DB::connection('pgsql_qdb')
             ->table('v_latest_data')
             ->where('stack_id', $stack_id)
@@ -144,12 +145,14 @@ class SensorController extends Controller
         // FORMAT: Convert collection ke associative array dengan key = parameter_code
         // KONSEP: Memudahkan frontend access data: data['SO2'] daripada loop
         // Frontend Vue 3: const so2Value = sensorData.value.SO2
-        
+
         $formatted = [];
         foreach ($data as $row) {
             $formatted[$row->parameter_code] = [
                 'value' => round($row->value, 2),
-                'value_final' => round($row->value_final, 2),
+                'value_normalisasi' => $row->value_normalisasi !== null ? round($row->value_normalisasi, 2) : null,
+                'value_final' => $row->value_final !== null ? round($row->value_final, 2) : null,
+                'transformation_status' => $row->transformation_status ?? 'ok',
                 'waktu' => $row->waktu,
                 'parameter_code' => $row->parameter_code,
                 'stack_id' => $row->stack_id,
@@ -185,7 +188,6 @@ class SensorController extends Controller
      *   - Key: trending:{stack_id}:{parameters_hash}:{from}:{to}:{resolution}
      *   - Refresh cache setiap ada data baru dari sensor
      *
-     * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function history(Request $request)
@@ -198,7 +200,7 @@ class SensorController extends Controller
         //   - to (required) - End datetime
         //   - interval (optional) - 5min, 1hour, 1day
         //   - limit (optional) - Max rows (default: 1000)
-        
+
         $stackId = $request->query('stack_id');
         $parameters = $request->query('parameters', []); // Array: ['SO2', 'NOx']
         $from = $request->query('from'); // Format: Y-m-d H:i:s
@@ -207,15 +209,15 @@ class SensorController extends Controller
         $limit = $request->query('limit', 1000);
 
         // VALIDASI: Pastikan parameter required ada
-        if (!$stackId || !$parameters || !$from || !$to) {
+        if (! $stackId || ! $parameters || ! $from || ! $to) {
             return response()->json([
                 'success' => false,
-                'message' => 'Missing required parameters: stack_id, parameters[], from, to'
+                'message' => 'Missing required parameters: stack_id, parameters[], from, to',
             ], 400);
         }
 
         // KONSEP: Convert parameters to array ( jika bukan array)
-        if (!is_array($parameters)) {
+        if (! is_array($parameters)) {
             $parameters = explode(',', $parameters);
         }
 
@@ -225,16 +227,16 @@ class SensorController extends Controller
         //   - data_realtime (raw data) - untuk resolusi 'raw' (data mentah per detik)
         //   - data_5min (agregasi) - untuk resolusi '5min' (sudah di-agregasi)
         //   - mv_hourly_avg (per jam) - untuk resolusi '1hour' atau '1day'
-        
+
         $table = 'data_realtime'; // Default
-        
+
         // RESOLUTION: Tentukan tabel berdasarkan interval
         // KONSEP: Gunakan tabel yang sudah di-agregasi untuk performa lebih baik
         // - 5min → gunakan data_5min (lebih cepat, data sudah pre-agregasi)
         // - 1hour → gunakan mv_hourly_avg (super cepat!)
         // - 1day → gunakan mv_hourly_avg
         // - raw → gunakan data_realtime (data mentah, lebih lambat)
-        
+
         if ($interval === '5min') {
             $table = 'data_5min';
         } elseif (in_array($interval, ['1hour', '1day'])) {
@@ -252,7 +254,7 @@ class SensorController extends Controller
         //   - waktu BETWEEN from AND to → Range scan (sebagian kecil dari full table)
         // ORDER BY waktu DESC → Sudah sorted by index
         // → Result: Index-only scan (sangat cepat!)
-        
+
         $query = DB::connection('pgsql_qdb')
             ->table($table)
             ->where('stack_id', $stackId)
@@ -260,6 +262,12 @@ class SensorController extends Controller
             ->whereBetween('waktu', [$from, $to])
             ->orderBy('waktu', 'desc')
             ->limit($limit);
+
+        if ($table === 'data_realtime') {
+            $query
+                ->where('transformation_status', 'ok')
+                ->whereNotNull('value_final');
+        }
 
         // EXECUTE: Get data
         $data = $query->get();
@@ -275,14 +283,14 @@ class SensorController extends Controller
         //   'NOx': [...]
         // }
         // Frontend bisa langsung pakai untuk chart: series: [{data: [...], name: 'SO2'}]
-        
+
         $grouped = [];
         foreach ($data as $row) {
             $param = $row->parameter_code;
-            
+
             // Round nilai untuk tampilan (2 decimal places)
-            $value = $row->avg_value ?? $row->value;
-            
+            $value = $row->avg_value ?? $row->value_final ?? $row->value;
+
             $grouped[$param][] = [
                 'value' => round($value, 2),
                 'waktu' => $row->waktu,
@@ -301,7 +309,7 @@ class SensorController extends Controller
         //     data: grouped['SO2'].map(d => [d.waktu, d.value])
         //   }
         // ]
-        
+
         return response()->json([
             'success' => true,
             'data' => $grouped,

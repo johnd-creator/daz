@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ParameterRequest;
+use App\Http\Requests\Api\V1\UpdateParameterFormulaRequest;
 use App\Http\Resources\ParameterResource;
 use App\Models\Parameter;
 use App\Models\ParameterFormulaHistory;
@@ -67,6 +68,17 @@ class ParameterController extends Controller
         return new ParameterResource($parameter->load('cerobong'));
     }
 
+    public function updateFormula(UpdateParameterFormulaRequest $request, Parameter $parameter): JsonResponse
+    {
+        $parameter->update($request->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Formula parameter berhasil disimpan',
+            'data' => new ParameterResource($parameter->load('cerobong')),
+        ]);
+    }
+
     /**
      * Remove the specified parameter.
      */
@@ -118,7 +130,7 @@ class ParameterController extends Controller
         $context = $request->input('context', []);
 
         try {
-            $service = new FormulaEvaluationService();
+            $service = new FormulaEvaluationService;
             $result = $service->applyFormulas(
                 $value,
                 $parameter,
@@ -200,7 +212,7 @@ class ParameterController extends Controller
         $formulaType = $request->input('formula_type', 'formula');
 
         try {
-            $validator = new FormulaValidationService();
+            $validator = new FormulaValidationService;
             $result = $validator->validate($formula, $formulaType);
 
             return response()->json([
@@ -243,7 +255,14 @@ class ParameterController extends Controller
             // Get sample historical data
             $sampleData = DB::connection('pgsql_qdb')
                 ->table('data_realtime')
+                ->select('value_normalisasi', 'value_final', 'waktu')
                 ->where('parameter_code', $parameter->code)
+                ->where('transformation_status', 'ok')
+                ->where(function ($query): void {
+                    $query
+                        ->whereNotNull('value_normalisasi')
+                        ->orWhereNotNull('value_final');
+                })
                 ->orderBy('waktu', 'desc')
                 ->limit($sampleSize)
                 ->get();
@@ -257,11 +276,11 @@ class ParameterController extends Controller
                 ]);
             }
 
-            $formulaService = new FormulaEvaluationService();
+            $formulaService = new FormulaEvaluationService;
             $results = [];
 
             foreach ($sampleData as $data) {
-                $rawValue = $data->value_raw ?? $data->value_final;
+                $rawValue = $data->value_normalisasi ?? $data->value_final;
                 $context = ['O2' => $data->O2 ?? 7];
 
                 try {

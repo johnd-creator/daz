@@ -20,6 +20,9 @@ class ParameterRequest extends FormRequest
         return [
             'code' => 'required|string|max:50|unique:parameters,code,'.$parameterId,
             'parameter_code' => 'nullable|string|max:50',
+            'legacy_normalization_enabled' => 'sometimes|boolean',
+            'legacy_normalize_formula' => 'nullable|string|max:500',
+            'legacy_maintenance_enabled' => 'sometimes|boolean',
             'name' => 'required|string|max:255',
             'threshold' => 'nullable|numeric|min:0',
             'unit' => 'required|string|max:20',
@@ -52,6 +55,8 @@ class ParameterRequest extends FormRequest
             'cerobong_id.exists' => 'Cerobong tidak ditemukan',
             'correction.boolean' => 'Correction harus bernilai boolean',
             'constant.numeric' => 'Constant harus berupa angka',
+            'legacy_normalization_enabled.boolean' => 'Legacy normalization harus bernilai boolean',
+            'legacy_maintenance_enabled.boolean' => 'Legacy maintenance harus bernilai boolean',
         ];
     }
 

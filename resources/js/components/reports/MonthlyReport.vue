@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { useReports } from '@/composables/useReports';
-import type { MonthlyReportData } from '@/composables/useReports';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -21,6 +19,8 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import type { MonthlyReportData } from '@/composables/useReports';
+import { useReports } from '@/composables/useReports';
 
 const { loading, fetchMonthlyReport } = useReports();
 

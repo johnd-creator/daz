@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Exports\ReportDataExport;
+use App\Http\Controllers\Controller;
 use App\Models\Cerobong;
 use App\Models\Parameter;
 use App\Models\SensorData;
@@ -66,24 +66,32 @@ class ReportsController extends Controller
                     continue;
                 }
 
-                $totalReadings += $sensorData->count();
+                $values = $sensorData->pluck('avg_value')
+                    ->filter(fn ($value): bool => $value !== null)
+                    ->map(fn ($value): float => (float) $value)
+                    ->values();
 
-                // Calculate statistics
-                $values = $sensorData->pluck('value_final')->filter(fn ($v) => $v !== null);
+                $totalReadings += $values->count();
+
                 $avgValue = $values->avg();
                 $minValue = $values->min();
                 $maxValue = $values->max();
 
                 // Get threshold
-                $threshold = $parameter->threshold ? json_decode($parameter->threshold, true) : [];
+                $threshold = $parameter->threshold_levels;
                 $criticalThreshold = $threshold['critical'] ?? null;
 
                 // Check violations
                 $hasViolation = false;
                 if ($criticalThreshold && $maxValue > $criticalThreshold) {
                     $hasViolation = true;
+                    $firstViolation = $sensorData
+                        ->filter(fn (SensorData $row): bool => (float) $row->max_value > $criticalThreshold)
+                        ->sortBy('waktu')
+                        ->first();
+
                     $violations[] = [
-                        'timestamp' => $sensorData->where('value_final', '>', $criticalThreshold)->first()?->waktu,
+                        'timestamp' => $firstViolation?->waktu,
                         'cerobong' => $cerobong->name,
                         'parameter' => $parameter->name,
                         'value' => $maxValue,
@@ -161,14 +169,13 @@ class ReportsController extends Controller
         foreach ($cerobongs as $cerobong) {
             foreach ($parameters as $parameter) {
                 // Query sensor data for the month
-                $sensorData = DB::connection('pgsql_qdb')
-                    ->table('data_5min')
+                $sensorData = SensorData::query()
                     ->select(
                         DB::raw('DATE(waktu) as date'),
-                        DB::raw('AVG(value_final) as avg_value'),
-                        DB::raw('MAX(value_final) as max_value'),
-                        DB::raw('MIN(value_final) as min_value'),
-                        DB::raw('COUNT(*) as count')
+                        DB::raw('AVG(avg_value) as avg_value'),
+                        DB::raw('MAX(max_value) as max_value'),
+                        DB::raw('MIN(min_value) as min_value'),
+                        DB::raw('SUM(count) as count')
                     )
                     ->where('stack_id', $cerobong->stack_id)
                     ->where('parameter_code', $parameter->code)
@@ -188,7 +195,7 @@ class ReportsController extends Controller
                 $monthlyMin = $sensorData->min('min_value');
 
                 // Get threshold
-                $threshold = $parameter->threshold ? json_decode($parameter->threshold, true) : [];
+                $threshold = $parameter->threshold_levels;
                 $criticalThreshold = $threshold['critical'] ?? null;
 
                 // Count violations
@@ -269,7 +276,7 @@ class ReportsController extends Controller
 
         foreach ($parameters as $parameter) {
             // Get threshold
-            $threshold = $parameter->threshold ? json_decode($parameter->threshold, true) : [];
+            $threshold = $parameter->threshold_levels;
             $criticalThreshold = $threshold['critical'] ?? null;
 
             if (! $criticalThreshold) {
@@ -279,7 +286,7 @@ class ReportsController extends Controller
             // Query violations from sensor data
             $query = SensorData::where('parameter_code', $parameter->code)
                 ->whereBetween('waktu', [$startDate, $endDate])
-                ->where('value_final', '>', $criticalThreshold);
+                ->where('max_value', '>', $criticalThreshold);
 
             if ($stackId) {
                 $query->where('stack_id', $stackId);
@@ -303,10 +310,10 @@ class ReportsController extends Controller
                         'name' => $parameter->name,
                         'unit' => $parameter->unit,
                     ],
-                    'value' => $violation->value_final,
+                    'value' => $violation->max_value,
                     'threshold' => $criticalThreshold,
-                    'deviation' => round($violation->value_final - $criticalThreshold, 2),
-                    'severity' => $violation->value_final > ($criticalThreshold * 1.5) ? 'critical' : 'warning',
+                    'deviation' => round($violation->max_value - $criticalThreshold, 2),
+                    'severity' => $violation->max_value > ($criticalThreshold * 1.5) ? 'critical' : 'warning',
                 ];
             }
         }

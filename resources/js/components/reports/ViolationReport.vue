@@ -1,9 +1,8 @@
 <script setup lang="ts">
+import { AlertTriangle, FileDown } from 'lucide-vue-next';
 import { ref } from 'vue';
-import { useReports } from '@/composables/useReports';
-import type { ReportFilters, ViolationData } from '@/composables/useReports';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,7 +21,8 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { AlertTriangle, FileDown } from 'lucide-vue-next';
+import type { ReportFilters, ViolationData } from '@/composables/useReports';
+import { useReports } from '@/composables/useReports';
 
 const { loading, fetchViolations, exportCsv } = useReports();
 

@@ -21,6 +21,7 @@ class TrendingStatisticsRequest extends FormRequest
             'parameters.*' => 'required|string|exists:parameters,code',
             'from' => 'required|date|before_or_equal:to',
             'to' => 'required|date|after_or_equal:from',
+            'resolution' => 'nullable|in:raw,5min,1hour,1day',
         ];
     }
 
@@ -41,6 +42,7 @@ class TrendingStatisticsRequest extends FormRequest
             'to.required' => 'Tanggal akhir wajib diisi',
             'to.date' => 'Format tanggal akhir tidak valid',
             'to.after_or_equal' => 'Tanggal akhir harus setelah atau sama dengan tanggal awal',
+            'resolution.in' => 'Resolusi harus salah dari: raw, 5min, 1hour, 1day',
         ];
     }
 
@@ -60,5 +62,10 @@ class TrendingStatisticsRequest extends FormRequest
         return is_array($this->parameters)
             ? $this->parameters
             : explode(',', $this->parameters);
+    }
+
+    public function getResolution(): string
+    {
+        return $this->resolution ?? '5min';
     }
 }

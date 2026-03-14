@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 class RefreshMaterializedViewsCommand extends Command
 {
     protected $signature = 'daz:refresh-mv 
-                            {view? : View name (5min, hourly, daily, all)}
+                            {view? : View name (hourly, daily, all)}
                             {--concurrently : Refresh concurrently without locking}';
 
     protected $description = 'Refresh materialized views for optimized performance';
@@ -21,10 +21,6 @@ class RefreshMaterializedViewsCommand extends Command
         $this->info('Refreshing materialized views...');
 
         try {
-            if ($view === 'all' || $view === '5min') {
-                $this->refreshView('mv_trending_5min', $concurrently);
-            }
-
             if ($view === 'all' || $view === 'hourly') {
                 $this->refreshView('mv_hourly_avg', $concurrently);
             }
