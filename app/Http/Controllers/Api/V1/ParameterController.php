@@ -35,6 +35,13 @@ class ParameterController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Filter by stack_id if provided
+        if ($request->filled('stack_id')) {
+            $query->whereHas('cerobong', function ($builder) use ($request): void {
+                $builder->where('stack_id', $request->string('stack_id')->toString());
+            });
+        }
+
         $parameters = $query->orderBy('cerobong_id')->orderBy('code')->get();
 
         return ParameterResource::collection($parameters);

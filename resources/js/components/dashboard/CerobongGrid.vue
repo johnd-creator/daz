@@ -10,7 +10,11 @@ import {
 } from '@/components/ui/collapsible';
 import { Separator } from '@/components/ui/separator';
 import { useSparklineData } from '@/composables/useSparklineData';
-import type { DashboardPriorityLevel, SensorConnectionInfo } from '@/types/dashboard';
+import { DASHBOARD_PARAMETER_ORDER } from '@/types/dashboard';
+import type {
+    DashboardPriorityLevel,
+    SensorConnectionInfo,
+} from '@/types/dashboard';
 import ParameterCard from './ParameterCard.vue';
 import SparklineMini from './SparklineMini.vue';
 
@@ -45,7 +49,9 @@ const statusClass = computed(() => {
     return classes[props.cerobongStatus];
 });
 
-const sensorStatus = computed(() => props.sensorConnection?.sensor_status ?? 'unknown');
+const sensorStatus = computed(
+    () => props.sensorConnection?.sensor_status ?? 'unknown',
+);
 
 const sensorStatusClass = computed(() => {
     const classes = {
@@ -84,8 +90,10 @@ const priorityLevel = computed(() => props.priorityLevel ?? 'normal');
 
 const priorityClasses = computed(() => {
     const classes = {
-        critical: 'border-rose-500/28 bg-[linear-gradient(145deg,rgba(47,22,30,0.96),rgba(18,17,21,0.94))] text-slate-100 shadow-[0_26px_60px_-46px_rgba(0,0,0,0.95)]',
-        warning: 'border-amber-500/24 bg-[linear-gradient(145deg,rgba(52,39,22,0.96),rgba(18,17,14,0.94))] text-slate-100 shadow-[0_26px_60px_-46px_rgba(0,0,0,0.95)]',
+        critical:
+            'border-rose-500/28 bg-[linear-gradient(145deg,rgba(47,22,30,0.96),rgba(18,17,21,0.94))] text-slate-100 shadow-[0_26px_60px_-46px_rgba(0,0,0,0.95)]',
+        warning:
+            'border-amber-500/24 bg-[linear-gradient(145deg,rgba(52,39,22,0.96),rgba(18,17,14,0.94))] text-slate-100 shadow-[0_26px_60px_-46px_rgba(0,0,0,0.95)]',
         normal: 'border-white/10 bg-[linear-gradient(145deg,rgba(31,35,43,0.96),rgba(15,18,24,0.94))] text-slate-100 shadow-[0_26px_60px_-46px_rgba(0,0,0,0.95)]',
     };
 
@@ -112,14 +120,35 @@ const priorityLabel = computed(() => {
     return labels[priorityLevel.value];
 });
 
+const parameterOrderRank = DASHBOARD_PARAMETER_ORDER.reduce<
+    Record<string, number>
+>((carry, code, index) => {
+    carry[code] = index;
+
+    return carry;
+}, {});
+
 const parameterList = computed(() => {
-    return props.parameters.map((param) => ({
-        ...param,
-        value: props.readings[param.code]?.value ?? null,
-        waktu: props.readings[param.code]?.waktu ?? null,
-        // Stable key: only change if parameter config changes, not value
-        _stableKey: `param-${param.code}-${param.threshold}`,
-    }));
+    return [...props.parameters]
+        .sort((left, right) => {
+            const leftRank =
+                parameterOrderRank[left.code] ?? Number.MAX_SAFE_INTEGER;
+            const rightRank =
+                parameterOrderRank[right.code] ?? Number.MAX_SAFE_INTEGER;
+
+            if (leftRank !== rightRank) {
+                return leftRank - rightRank;
+            }
+
+            return left.code.localeCompare(right.code);
+        })
+        .map((param) => ({
+            ...param,
+            value: props.readings[param.code]?.value ?? null,
+            waktu: props.readings[param.code]?.waktu ?? null,
+            // Stable key: only change if parameter config changes, not value
+            _stableKey: `param-${param.code}-${param.threshold}`,
+        }));
 });
 
 const showMiniTrends = ref(false);
@@ -131,7 +160,7 @@ watch(
     (parameters) => {
         parameterCodes.value = parameters.map((parameter) => parameter.code);
     },
-    { immediate: true, deep: true }
+    { immediate: true, deep: true },
 );
 
 const {
@@ -158,25 +187,38 @@ watch(isExpanded, (isOpen) => {
 watch(
     () => props.priorityLevel,
     (nextPriorityLevel, previousPriorityLevel) => {
-        if (nextPriorityLevel === 'critical' && previousPriorityLevel !== 'critical') {
+        if (
+            nextPriorityLevel === 'critical' &&
+            previousPriorityLevel !== 'critical'
+        ) {
             isExpanded.value = true;
         }
-    }
+    },
 );
 </script>
 
 <template>
-    <Collapsible v-model:open="isExpanded" class="space-y-4 rounded-[26px] border p-4 transition-colors duration-300 md:p-5" :class="priorityClasses">
+    <Collapsible
+        v-model:open="isExpanded"
+        class="space-y-4 rounded-[26px] border p-4 transition-colors duration-300 md:p-5"
+        :class="priorityClasses"
+    >
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#cda97b]">Cerobong Panel</p>
-                <h2 class="mt-1 text-xl font-semibold tracking-tight">{{ cerobongName }}</h2>
+                <p
+                    class="text-[10px] font-semibold tracking-[0.18em] text-[#cda97b] uppercase"
+                >
+                    Cerobong Panel
+                </p>
+                <h2 class="mt-1 text-xl font-semibold tracking-tight">
+                    {{ cerobongName }}
+                </h2>
                 <p class="text-sm text-slate-400">Code: {{ cerobongCode }}</p>
                 <p v-if="sensorStatusDetail" class="text-xs text-rose-200">
                     {{ sensorStatusDetail }}
                 </p>
             </div>
-            <div class="flex items-center gap-2 flex-wrap justify-end">
+            <div class="flex flex-wrap items-center justify-end gap-2">
                 <Badge variant="outline" :class="priorityBadgeClasses">
                     {{ priorityLabel }}
                 </Badge>
@@ -213,17 +255,26 @@ watch(
                 />
             </div>
 
-            <Collapsible v-model:open="showMiniTrends" class="rounded-2xl border border-[#c08a52]/18 bg-white/[0.02] p-3">
+            <Collapsible
+                v-model:open="showMiniTrends"
+                class="rounded-2xl border border-[#c08a52]/18 bg-white/[0.02] p-3"
+            >
                 <div class="flex items-center justify-between gap-3">
                     <div>
-                        <p class="text-sm font-medium text-slate-100">Mini Trends</p>
+                        <p class="text-sm font-medium text-slate-100">
+                            Mini Trends
+                        </p>
                         <p class="text-xs text-slate-400">
                             Secondary historical view, loaded on demand.
                         </p>
                     </div>
 
                     <CollapsibleTrigger as-child>
-                        <Button variant="outline" size="sm" class="border-[#c08a52]/25 bg-[#c08a52]/8 text-[#f4dcc0] hover:bg-[#c08a52]/14">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            class="border-[#c08a52]/25 bg-[#c08a52]/8 text-[#f4dcc0] hover:bg-[#c08a52]/14"
+                        >
                             <span>{{ showMiniTrends ? 'Hide' : 'Show' }}</span>
                             <ChevronUp v-if="showMiniTrends" class="size-4" />
                             <ChevronDown v-else class="size-4" />
@@ -240,7 +291,10 @@ watch(
                             :disabled="sparklineLoading"
                             @click="refreshSparkline"
                         >
-                            <RefreshCw class="size-4" :class="sparklineLoading ? 'animate-spin' : ''" />
+                            <RefreshCw
+                                class="size-4"
+                                :class="sparklineLoading ? 'animate-spin' : ''"
+                            />
                             Refresh mini trends
                         </Button>
                     </div>
@@ -249,18 +303,29 @@ watch(
                         Failed to load mini trends: {{ sparklineError }}
                     </p>
 
-                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                    <div
+                        class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4"
+                    >
                         <div
                             v-for="param in parameterList"
                             :key="`${param._stableKey}-sparkline`"
                             class="rounded-xl border border-white/8 bg-black/10 p-3"
                         >
                             <div class="mb-2 flex items-center justify-between">
-                                <span class="text-xs font-medium text-slate-100">{{ param.code }}</span>
-                                <span class="text-xs text-slate-400">{{ param.unit }}</span>
+                                <span
+                                    class="text-xs font-medium text-slate-100"
+                                    >{{ param.code }}</span
+                                >
+                                <span class="text-xs text-slate-400">{{
+                                    param.unit
+                                }}</span>
                             </div>
 
-                            <SparklineMini :values="sparklineData[param.code]?.values ?? []" />
+                            <SparklineMini
+                                :values="
+                                    sparklineData[param.code]?.values ?? []
+                                "
+                            />
                         </div>
                     </div>
                 </CollapsibleContent>

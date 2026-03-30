@@ -34,6 +34,13 @@ test('user can update parameter formulas', function () {
         'constant' => 5,
         'correction' => true,
         'formula' => '$value * 1.1',
+        'modbus_address' => '3150',
+        'modbus_datatype' => 'float32',
+        'modbus_register_type' => 'holding',
+        'modbus_word_order' => 'big',
+        'modbus_byte_order' => 'big',
+        'modbus_address_base' => 1,
+        'modbus_zero_based' => false,
     ]);
 
     $response->assertSuccessful()
@@ -46,7 +53,58 @@ test('user can update parameter formulas', function () {
         'constant' => 5,
         'correction' => true,
         'formula' => '$value * 1.1',
+        'modbus_address' => '3150',
+        'modbus_datatype' => 'float32',
+        'modbus_register_type' => 'holding',
+        'modbus_word_order' => 'big',
+        'modbus_byte_order' => 'big',
+        'modbus_address_base' => 1,
+        'modbus_zero_based' => false,
     ]);
+});
+
+test('parameter index can filter by stack id and returns modbus metadata', function () {
+    $otherCerobong = Cerobong::factory()->create([
+        'stack_id' => '999',
+    ]);
+
+    Parameter::factory()->create([
+        'cerobong_id' => $otherCerobong->id,
+        'code' => 'NOx',
+        'modbus_address' => '3112',
+        'modbus_datatype' => 'float32',
+        'modbus_register_type' => 'holding',
+        'modbus_word_order' => 'little',
+        'modbus_byte_order' => 'big',
+        'modbus_address_base' => 1,
+        'modbus_zero_based' => false,
+    ]);
+
+    $this->parameter->update([
+        'status' => 'active',
+        'modbus_address' => '3150',
+        'modbus_datatype' => 'float32',
+        'modbus_register_type' => 'holding',
+        'modbus_word_order' => 'big',
+        'modbus_byte_order' => 'big',
+        'modbus_address_base' => 1,
+        'modbus_zero_based' => false,
+    ]);
+
+    $response = $this->getJson('/api/v1/parameters?status=active&stack_id='.$this->cerobong->stack_id);
+
+    $response
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.code', 'SO2')
+        ->assertJsonPath('data.0.modbus_address', '3150')
+        ->assertJsonPath('data.0.modbus_datatype', 'float32')
+        ->assertJsonPath('data.0.modbus_register_type', 'holding')
+        ->assertJsonPath('data.0.modbus_word_order', 'big')
+        ->assertJsonPath('data.0.modbus_byte_order', 'big')
+        ->assertJsonPath('data.0.modbus_address_base', 1)
+        ->assertJsonPath('data.0.modbus_zero_based', false)
+        ->assertJsonPath('data.0.cerobong.stack_id', $this->cerobong->stack_id);
 });
 
 test('formula history is tracked when formulas are updated', function () {

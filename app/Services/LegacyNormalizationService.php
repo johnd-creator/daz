@@ -13,9 +13,9 @@ class LegacyNormalizationService
 
     /**
      * @param  Collection<int, Parameter>  $parameters
-     * @param  array<string, float|int>  $rawReadings
+     * @param  array<string, float|int|string|null>  $rawReadings
      * @return array<string, array{
-     *     value: float,
+     *     value: float|null,
      *     value_normalisasi: float|null,
      *     value_correction: float|null,
      *     value_final: float|null,
@@ -36,6 +36,10 @@ class LegacyNormalizationService
             $parameter = $parameterMap->get(strtoupper($parameterCode));
 
             try {
+                if ($rawValue === null || $rawValue === '') {
+                    throw new \RuntimeException('Missing raw reading value.');
+                }
+
                 $normalizedValues[$parameterCode] = $this->normalizeValue(
                     $parameterCode,
                     $this->toFloat($rawValue),
@@ -54,10 +58,10 @@ class LegacyNormalizationService
 
         foreach ($rawReadings as $parameterCode => $rawValue) {
             $parameter = $parameterMap->get(strtoupper($parameterCode));
-            $raw = $this->toFloat($rawValue);
+            $raw = $this->nullableToFloat($rawValue);
             $normalized = $normalizedValues[$parameterCode] ?? null;
 
-            if (($failedParameters[$parameterCode] ?? false) || $normalized === null) {
+            if (($failedParameters[$parameterCode] ?? false) || $normalized === null || $this->isOperationallyInvalidReading($parameterCode, $raw, $normalized)) {
                 $transformed[$parameterCode] = [
                     'value' => $raw,
                     'value_normalisasi' => null,
@@ -107,7 +111,7 @@ class LegacyNormalizationService
     }
 
     /**
-     * @param  array<string, float|int>  $rawReadings
+     * @param  array<string, float|int|string|null>  $rawReadings
      */
     public function normalizeValue(
         string $parameterCode,
@@ -171,7 +175,7 @@ class LegacyNormalizationService
     }
 
     /**
-     * @param  array<string, float|int>  $rawReadings
+     * @param  array<string, float|int|string|null>  $rawReadings
      * @param  array<string, float>  $normalizedValues
      */
     public function resolveNormalizedOxygen(array $normalizedValues, array $rawReadings): float
@@ -186,12 +190,12 @@ class LegacyNormalizationService
     }
 
     /**
-     * @param  array<string, float|int>  $rawReadings
+     * @param  array<string, float|int|string|null>  $rawReadings
      */
     public function resolveRawOxygen(array $rawReadings): float
     {
         foreach (['O2', 'o2'] as $key) {
-            if (array_key_exists($key, $rawReadings)) {
+            if (array_key_exists($key, $rawReadings) && $rawReadings[$key] !== null && $rawReadings[$key] !== '') {
                 return $this->toFloat($rawReadings[$key]);
             }
         }
@@ -243,6 +247,19 @@ class LegacyNormalizationService
         return $value;
     }
 
+    private function isOperationallyInvalidReading(string $parameterCode, ?float $rawValue, ?float $normalizedValue): bool
+    {
+        if ($this->normalizeCode($parameterCode) !== 'CO') {
+            return false;
+        }
+
+        if ($rawValue !== null && $rawValue <= 0.0) {
+            return true;
+        }
+
+        return $normalizedValue !== null && $normalizedValue <= 0.0;
+    }
+
     private function requiresLegacyGasConversion(string $parameterCode): bool
     {
         return ! in_array($this->normalizeCode($parameterCode), ['O2', 'LAJU_ALIR', 'PM'], true);
@@ -265,6 +282,15 @@ class LegacyNormalizationService
 
     private function toFloat(float|int|string $value): float
     {
+        return (float) $value;
+    }
+
+    private function nullableToFloat(float|int|string|null $value): ?float
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
         return (float) $value;
     }
 }

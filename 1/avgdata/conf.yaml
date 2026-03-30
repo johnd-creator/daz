@@ -1,0 +1,12 @@
+conf:
+  hostname: "localhost"
+  user: "root"
+  password: "CEMSdatabase!123"
+  port: "3306"
+  database: "cems"
+  cerobong: 1
+  qdbuser: "admin"
+  qdbpass: "quest"
+  qdburls: "localhost"
+  qdbdb: "qdb"
+  qdbport: "8812"

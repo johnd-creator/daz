@@ -27,6 +27,13 @@ class ParameterFactory extends Factory
             'constant' => null,
             'correction' => false,
             'color' => null,
+            'modbus_address' => null,
+            'modbus_datatype' => null,
+            'modbus_register_type' => null,
+            'modbus_word_order' => null,
+            'modbus_byte_order' => null,
+            'modbus_address_base' => null,
+            'modbus_zero_based' => null,
             'status' => 'active',
             'cerobong_id' => Cerobong::factory(),
         ];
@@ -36,9 +43,15 @@ class ParameterFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'code' => 'SO2',
+            'parameter_code' => 'SO2',
             'name' => 'Sulfur Dioxide',
             'threshold' => 550.00,
             'unit' => 'mg/Nm³',
+            'modbus_address' => '3150',
+            'modbus_datatype' => 'float32',
+            'modbus_register_type' => 'holding',
+            'modbus_word_order' => 'big',
+            'modbus_byte_order' => 'big',
         ]);
     }
 
@@ -46,9 +59,15 @@ class ParameterFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'code' => 'NOx',
+            'parameter_code' => 'NOx',
             'name' => 'Nitrogen Oxides',
             'threshold' => 400.00,
             'unit' => 'mg/Nm³',
+            'modbus_address' => '3112',
+            'modbus_datatype' => 'float32',
+            'modbus_register_type' => 'holding',
+            'modbus_word_order' => 'big',
+            'modbus_byte_order' => 'big',
         ]);
     }
 
@@ -56,9 +75,15 @@ class ParameterFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'code' => 'O2',
+            'parameter_code' => 'O2',
             'name' => 'Oxygen',
             'threshold' => 20.00,
             'unit' => '%',
+            'modbus_address' => '3114',
+            'modbus_datatype' => 'float32',
+            'modbus_register_type' => 'holding',
+            'modbus_word_order' => 'big',
+            'modbus_byte_order' => 'big',
         ]);
     }
 

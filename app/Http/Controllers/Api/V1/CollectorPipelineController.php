@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class CollectorPipelineController extends Controller
 {
@@ -38,6 +39,21 @@ class CollectorPipelineController extends Controller
             $validated['readings'],
             $timestamp
         );
+
+        if (array_key_exists('CO', $validated['readings'])) {
+            $coTransformed = $transformed['CO'] ?? null;
+
+            Log::info('Collector CO transformation', [
+                'stack_id' => $cerobong->stack_id,
+                'waktu' => $timestamp->toIso8601String(),
+                'raw_value' => $validated['readings']['CO'],
+                'value' => $coTransformed['value'] ?? null,
+                'value_normalisasi' => $coTransformed['value_normalisasi'] ?? null,
+                'value_final' => $coTransformed['value_final'] ?? null,
+                'transformation_status' => $coTransformed['transformation_status'] ?? null,
+            ]);
+        }
+
         $statuses = collect($transformed)->pluck('transformation_status')->unique()->values();
         $transformationStatus = $statuses->contains('failed')
             ? ($statuses->count() > 1 ? 'partial' : 'failed')

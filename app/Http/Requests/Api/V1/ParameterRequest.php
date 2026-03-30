@@ -35,6 +35,10 @@ class ParameterRequest extends FormRequest
             'modbus_address' => 'nullable|integer|min:0',
             'modbus_datatype' => 'nullable|string|max:20',
             'modbus_register_type' => 'nullable|string|max:20',
+            'modbus_word_order' => 'nullable|string|in:big,little',
+            'modbus_byte_order' => 'nullable|string|in:big,little',
+            'modbus_address_base' => 'nullable|integer|min:0',
+            'modbus_zero_based' => 'nullable|boolean',
             'status' => 'required|in:active,inactive,maintenance',
             'cerobong_id' => 'required|integer|exists:cerobongs,id',
         ];
@@ -57,6 +61,11 @@ class ParameterRequest extends FormRequest
             'constant.numeric' => 'Constant harus berupa angka',
             'legacy_normalization_enabled.boolean' => 'Legacy normalization harus bernilai boolean',
             'legacy_maintenance_enabled.boolean' => 'Legacy maintenance harus bernilai boolean',
+            'modbus_word_order.in' => 'Word order Modbus harus big atau little',
+            'modbus_byte_order.in' => 'Byte order Modbus harus big atau little',
+            'modbus_address_base.integer' => 'Address base Modbus harus berupa angka',
+            'modbus_address_base.min' => 'Address base Modbus tidak boleh negatif',
+            'modbus_zero_based.boolean' => 'Zero based Modbus harus bernilai boolean',
         ];
     }
 

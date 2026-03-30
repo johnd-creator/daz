@@ -121,8 +121,11 @@ const thresholdMaxLabel = computed(() => {
             </div>
 
             <div v-else class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-semibold text-slate-100">{{ name }}</h3>
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-semibold text-slate-100">{{ name }}</h3>
+                        <p class="text-[11px] uppercase tracking-[0.16em] text-slate-400">({{ code }})</p>
+                    </div>
                     <Badge variant="outline" :class="statusClass">
                         {{ statusText }}
                     </Badge>

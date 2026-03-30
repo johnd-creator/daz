@@ -23,15 +23,10 @@ declare module '@inertiajs/core' {
         };
     }
 }
-
 declare module 'vue' {
     interface ComponentCustomProperties {
         $inertia: typeof Router;
         $page: Page;
         $headManager: ReturnType<typeof createHeadManager>;
-    }
-
-    interface GlobalComponents {
-        ApexCharts: typeof import('vue3-apexcharts')['default'];
     }
 }

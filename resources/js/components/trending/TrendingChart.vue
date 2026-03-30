@@ -1,8 +1,37 @@
 <script setup lang="ts">
-import * as echarts from 'echarts';
+import { CanvasRenderer } from 'echarts/renderers';
+import {
+    DataZoomComponent,
+    GridComponent,
+    LegendComponent,
+    TooltipComponent,
+    type DataZoomComponentOption,
+    type GridComponentOption,
+    type LegendComponentOption,
+    type TooltipComponentOption,
+} from 'echarts/components';
+import { LineChart, type LineSeriesOption } from 'echarts/charts';
+import { init, use, type ComposeOption, type ECharts, type SetOptionOpts } from 'echarts/core';
 import type { EChartsOption } from 'echarts';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { TrendSeries } from '@/types/trending';
+
+use([
+    CanvasRenderer,
+    TooltipComponent,
+    LegendComponent,
+    GridComponent,
+    DataZoomComponent,
+    LineChart,
+]);
+
+type TrendingChartOption = ComposeOption<
+    | TooltipComponentOption
+    | LegendComponentOption
+    | GridComponentOption
+    | DataZoomComponentOption
+    | LineSeriesOption
+>;
 
 interface Props {
     data: TrendSeries[];
@@ -14,14 +43,14 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const chartRef = ref<HTMLDivElement>();
-const chartInstance = ref<echarts.ECharts>();
+const chartInstance = ref<ECharts>();
 
-const chartOption = computed<EChartsOption>(() => {
+const chartOption = computed<TrendingChartOption>(() => {
     if (props.data.length === 0) {
         return {};
     }
 
-    const series: EChartsOption['series'] = props.data
+    const series: LineSeriesOption[] = props.data
         .filter(seriesItem => seriesItem.points.length > 0)
         .map(seriesItem => ({
             name: seriesItem.name,
@@ -123,12 +152,14 @@ const chartOption = computed<EChartsOption>(() => {
     };
 });
 
+const chartSetOptions: SetOptionOpts = { notMerge: true };
+
 const initChart = () => {
     if (!chartRef.value) {
         return;
     }
 
-    chartInstance.value = echarts.init(chartRef.value);
+    chartInstance.value = init(chartRef.value);
     chartInstance.value.setOption(chartOption.value);
 
     window.addEventListener('resize', () => {
@@ -160,7 +191,7 @@ watch(
             return;
         }
 
-        chartInstance.value.setOption(chartOption.value, { notMerge: true });
+        chartInstance.value.setOption(chartOption.value, chartSetOptions);
     },
     { deep: true }
 );

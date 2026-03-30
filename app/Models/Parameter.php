@@ -33,6 +33,10 @@ class Parameter extends Model
         'modbus_address', // Alamat Modbus register
         'modbus_datatype', // Tipe data Modbus
         'modbus_register_type', // Tipe register
+        'modbus_word_order',
+        'modbus_byte_order',
+        'modbus_address_base',
+        'modbus_zero_based',
         'status',
         'cerobong_id',
     ];
@@ -46,6 +50,8 @@ class Parameter extends Model
         'legacy_normalization_enabled' => 'boolean',
         'legacy_maintenance_enabled' => 'boolean',
         'correction' => 'boolean',
+        'modbus_address_base' => 'integer',
+        'modbus_zero_based' => 'boolean',
     ];
 
     public function getThresholdLevelsAttribute(): array

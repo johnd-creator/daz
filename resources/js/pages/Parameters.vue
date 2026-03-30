@@ -33,9 +33,13 @@ interface Parameter {
     constant: number | null;
     formula: string | null;
     color: string | null;
+    modbus_address: string | null;
+    modbus_datatype: string | null;
+    modbus_register_type: string | null;
     cerobong: {
         code: string;
         name: string;
+        stack_id?: string;
     };
 }
 
@@ -133,6 +137,9 @@ const saveParameter = async () => {
             correction: editingParameter.value.correction,
             formula: toNullableString(editingParameter.value.formula),
             color: editingParameter.value.color,
+            modbus_address: toNullableString(editingParameter.value.modbus_address),
+            modbus_datatype: toNullableString(editingParameter.value.modbus_datatype),
+            modbus_register_type: toNullableString(editingParameter.value.modbus_register_type),
         });
         await fetchParameters();
         isDialogOpen.value = false;
@@ -223,6 +230,7 @@ onMounted(() => {
                             <th class="p-4">Name</th>
                             <th class="p-4">Cerobong</th>
                             <th class="p-4">Threshold</th>
+                            <th class="p-4">Collector</th>
                             <th class="p-4">Normalize</th>
                             <th class="p-4">Adjust</th>
                             <th class="p-4">Constant</th>
@@ -237,6 +245,10 @@ onMounted(() => {
                             <td class="p-4">{{ param.name }}</td>
                             <td class="p-4">{{ param.cerobong?.code }}</td>
                             <td class="p-4">{{ param.threshold }} {{ param.unit }}</td>
+                            <td class="p-4 text-xs text-muted-foreground">
+                                <div>{{ param.modbus_address || '-' }}</div>
+                                <div>{{ param.modbus_datatype || '-' }} / {{ param.modbus_register_type || '-' }}</div>
+                            </td>
                             <td class="p-4 font-mono text-xs">{{ param.normalize || '-' }}</td>
                             <td class="p-4 font-mono text-xs">{{ param.adjust || '-' }}</td>
                             <td class="p-4">{{ param.constant || '-' }}</td>
@@ -289,6 +301,60 @@ onMounted(() => {
                             <div class="space-y-4">
                                 <div v-if="saveError" class="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
                                     {{ saveError }}
+                                </div>
+
+                                <div class="rounded-lg border p-4 space-y-4">
+                                    <div>
+                                        <h3 class="text-sm font-semibold">Collector Modbus Configuration</h3>
+                                        <p class="text-xs text-muted-foreground mt-1">
+                                            Source of truth untuk collector Docker. Perubahan config collector akan mengikuti metadata ini saat startup.
+                                        </p>
+                                    </div>
+
+                                    <div class="grid grid-cols-4 items-center gap-4">
+                                        <Label for="modbus_address" class="text-right">Modbus Address</Label>
+                                        <Input
+                                            id="modbus_address"
+                                            v-model="editingParameter.modbus_address"
+                                            class="col-span-3"
+                                            placeholder="3150"
+                                        />
+                                    </div>
+                                    <p v-if="saveFieldErrors.modbus_address?.[0]" class="text-sm text-red-600 dark:text-red-400">
+                                        {{ saveFieldErrors.modbus_address[0] }}
+                                    </p>
+
+                                    <div class="grid grid-cols-4 items-center gap-4">
+                                        <Label for="modbus_datatype" class="text-right">Data Type</Label>
+                                        <select
+                                            id="modbus_datatype"
+                                            v-model="editingParameter.modbus_datatype"
+                                            class="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                        >
+                                            <option value="">Select data type</option>
+                                            <option value="float32">float32</option>
+                                            <option value="unsign">unsign</option>
+                                        </select>
+                                    </div>
+                                    <p v-if="saveFieldErrors.modbus_datatype?.[0]" class="text-sm text-red-600 dark:text-red-400">
+                                        {{ saveFieldErrors.modbus_datatype[0] }}
+                                    </p>
+
+                                    <div class="grid grid-cols-4 items-center gap-4">
+                                        <Label for="modbus_register_type" class="text-right">Register Type</Label>
+                                        <select
+                                            id="modbus_register_type"
+                                            v-model="editingParameter.modbus_register_type"
+                                            class="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                        >
+                                            <option value="">Select register type</option>
+                                            <option value="holding">holding</option>
+                                            <option value="input">input</option>
+                                        </select>
+                                    </div>
+                                    <p v-if="saveFieldErrors.modbus_register_type?.[0]" class="text-sm text-red-600 dark:text-red-400">
+                                        {{ saveFieldErrors.modbus_register_type[0] }}
+                                    </p>
                                 </div>
 
                                 <!-- Normalize Formula -->

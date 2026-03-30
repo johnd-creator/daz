@@ -1,0 +1,277 @@
+Level,Date and Time,Source,Event ID,Task Category
+Information,21/02/2026 01:59:58,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,21/02/2026 01:47:58,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,21/02/2026 01:44:58,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,21/02/2026 01:34:56,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,21/02/2026 01:32:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,21/02/2026 01:31:55,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,21/02/2026 01:29:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,21/02/2026 01:17:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,21/02/2026 01:14:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,21/02/2026 01:02:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,21/02/2026 00:59:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,21/02/2026 00:47:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,21/02/2026 00:44:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,21/02/2026 00:34:56,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,21/02/2026 00:32:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,21/02/2026 00:31:55,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,21/02/2026 00:29:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,21/02/2026 00:17:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,21/02/2026 00:14:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,21/02/2026 00:02:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 23:59:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 23:47:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 23:44:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 23:42:48,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 23:39:48,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 23:34:56,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 23:32:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 23:31:55,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 23:29:56,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 23:17:56,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 23:14:56,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 23:02:58,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 22:59:56,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 22:47:56,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 22:44:56,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 22:40:34,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 22:39:53,Service Control Manager,7036,None,The Remote Registry service entered the stopped state.
+Information,20/02/2026 22:34:57,Service Control Manager,7036,None,The AppX Deployment Service (AppXSVC) service entered the stopped state.
+Information,20/02/2026 22:34:57,Service Control Manager,7036,None,The Client License Service (ClipSVC) service entered the stopped state.
+Information,20/02/2026 22:34:56,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 22:32:56,Service Control Manager,7036,None,The Windows Update Medic Service service entered the stopped state.
+Information,20/02/2026 22:32:25,Service Control Manager,7036,None,The Software Protection service entered the stopped state.
+Information,20/02/2026 22:31:58,Service Control Manager,7036,None,The Microsoft Passport service entered the stopped state.
+Information,20/02/2026 22:31:56,Service Control Manager,7036,None,The Update Orchestrator Service service entered the running state.
+Information,20/02/2026 22:31:56,Service Control Manager,7036,None,The Windows Update Medic Service service entered the running state.
+Information,20/02/2026 22:31:56,Service Control Manager,7036,None,The User Access Logging Service service entered the running state.
+Information,20/02/2026 22:31:55,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 22:31:54,Service Control Manager,7036,None,The Software Protection service entered the running state.
+Information,20/02/2026 22:31:54,Service Control Manager,7036,None,The Program Compatibility Assistant Service service entered the running state.
+Information,20/02/2026 22:31:54,Service Control Manager,7036,None,The Distributed Transaction Coordinator service entered the running state.
+Information,20/02/2026 22:31:54,Service Control Manager,7036,None,The Microsoft Edge Update Service (edgeupdate) service entered the stopped state.
+Information,20/02/2026 22:31:54,Service Control Manager,7036,None,The Microsoft Edge Update Service (edgeupdate) service entered the running state.
+Information,20/02/2026 22:31:53,Service Control Manager,7036,None,The Diagnostic Policy Service service entered the running state.
+Information,20/02/2026 22:31:53,Service Control Manager,7036,None,The Connected Devices Platform Service service entered the running state.
+Information,20/02/2026 22:31:53,Service Control Manager,7036,None,The Device Association Service service entered the stopped state.
+Information,20/02/2026 22:31:52,Service Control Manager,7036,None,The Portable Device Enumerator Service service entered the stopped state.
+Information,20/02/2026 22:30:57,Service Control Manager,7036,None,The State Repository Service service entered the stopped state.
+Information,20/02/2026 22:30:57,Service Control Manager,7036,None,The Windows Update Medic Service service entered the stopped state.
+Information,20/02/2026 22:30:23,Service Control Manager,7036,None,The StiSvc service entered the stopped state.
+Error,20/02/2026 22:30:01,Microsoft-Windows-TPM-WMI,1796,None,"The Secure Boot update failed to update a Secure Boot variable with error Secure Boot is not enabled on this machine.. For more information, please see https://go.microsoft.com/fwlink/?linkid=2169931"
+Information,20/02/2026 22:29:58,Microsoft-Windows-TPM-WMI,1025,None,The TPM was successfully provisioned and is now ready for use.
+Information,20/02/2026 22:29:58,Service Control Manager,7036,None,The Microsoft Passport service entered the running state.
+Information,20/02/2026 22:29:57,Service Control Manager,7036,None,The Client License Service (ClipSVC) service entered the running state.
+Information,20/02/2026 22:29:57,Service Control Manager,7036,None,The AppX Deployment Service (AppXSVC) service entered the running state.
+Information,20/02/2026 22:29:57,Service Control Manager,7036,None,The Storage Service service entered the running state.
+Information,20/02/2026 22:29:57,Service Control Manager,7036,None,The Delivery Optimization service entered the running state.
+Information,20/02/2026 22:29:57,Service Control Manager,7036,None,The Windows Update Medic Service service entered the running state.
+Information,20/02/2026 22:29:57,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 22:29:57,Service Control Manager,7036,None,The Windows Update service entered the running state.
+Information,20/02/2026 22:29:57,Microsoft-Windows-TPM-WMI,1282,None,The TBS device identifier has been generated.
+Information,20/02/2026 22:29:56,Service Control Manager,7036,None,The Microsoft Defender Antivirus Network Inspection Service service entered the running state.
+Information,20/02/2026 22:29:56,Service Control Manager,7036,None,The CNG Key Isolation service entered the running state.
+Information,20/02/2026 22:29:56,Service Control Manager,7036,None,The DiagTrack service entered the running state.
+Information,20/02/2026 22:29:55,Service Control Manager,7036,None,The Get Data Modbus service entered the running state.
+Information,20/02/2026 22:29:54,Service Control Manager,7036,None,The IPsec Policy Agent service entered the running state.
+Information,20/02/2026 22:29:54,Service Control Manager,7036,None,The Function Discovery Resource Publication service entered the running state.
+Information,20/02/2026 22:29:54,Service Control Manager,7036,None,The Remote Access Connection Manager service entered the running state.
+Information,20/02/2026 22:29:54,Service Control Manager,7036,None,The State Repository Service service entered the running state.
+Information,20/02/2026 22:29:54,TPM,18,None,This event triggers the Trusted Platform Module (TPM) provisioning/status check to run.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The WinRM service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The WinDefend service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The LanmanServer service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The Function Discovery Provider Host service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7026,None,"The following boot-start or system-start driver(s) did not load: 
+dam"
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The DeviceAssociationService service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The NcbService service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The SstpSvc service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The DsmSvc service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The mpssvc service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The IKEEXT service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The WpnService service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The QuestDB service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The StiSvc service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The CryptSvc service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The Spooler service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The Winmgmt service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The iphlpsvc service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The SysMain service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The TrkWks service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The RemoteRegistry service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The sacsvr service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The SamSs service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The BFE service entered the running state.
+Information,20/02/2026 22:29:53,Service Control Manager,7036,None,The DispBrokerDesktopSvc service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The SessionEnv service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The CertPropSvc service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The UserManager service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The netprofm service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The UmRdpService service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The Wcmsvc service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The WinHttpAutoProxySvc service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The Schedule service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The NlaSvc service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The CoreMessagingRegistrar service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The LanmanWorkstation service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The FontCache service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The Dnscache service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The ShellHWDetection service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The Dhcp service entered the running state.
+Information,20/02/2026 22:29:52,Microsoft-Windows-DHCPv6-Client,51046,Service State Event,DHCPv6 client service is started
+Information,20/02/2026 22:29:52,Microsoft-Windows-Dhcp-Client,50036,Service State Event,DHCPv4 client service is started
+Information,20/02/2026 22:29:52,Microsoft-Windows-Dhcp-Client,50103,Service State Event,DHCPv4 client registered for shutdown notification
+Information,20/02/2026 22:29:52,Microsoft-Windows-Dhcp-Client,50036,Service State Event,DHCPv4 client service is started
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The ProfSvc service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The gpsvc service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The SENS service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The EventSystem service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The nsi service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The EventLog service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The Themes service entered the running state.
+Information,20/02/2026 22:29:52,Microsoft-Windows-FilterManager,6,None,"File System Filter 'bindflt' (10.0, ‎2035‎-‎08‎-‎13T14:52:00.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:52,Microsoft-Windows-FilterManager,6,None,"File System Filter 'storqosflt' (10.0, ‎2051‎-‎09‎-‎21T19:40:20.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:52,Microsoft-Windows-FilterManager,6,None,"File System Filter 'UnionFS' (10.0, ‎2088‎-‎02‎-‎19T13:31:13.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:52,Microsoft-Windows-FilterManager,6,None,"File System Filter 'CldFlt' (10.0, ‎1996‎-‎05‎-‎12T07:18:43.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:52,Microsoft-Windows-FilterManager,1,None,"File System Filter 'CldFlt' (Version 10.0, ‎1996‎-‎05‎-‎12T07:18:43.000000000Z) unloaded successfully."
+Information,20/02/2026 22:29:52,Microsoft-Windows-FilterManager,6,None,"File System Filter 'CldFlt' (10.0, ‎1996‎-‎05‎-‎12T07:18:43.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:52,Microsoft-Windows-FilterManager,6,None,"File System Filter 'luafv' (10.0, ‎2089‎-‎01‎-‎04T06:48:55.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The WPDBusEnum service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The TimeBrokerSvc service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The lmhosts service entered the running state.
+Information,20/02/2026 22:29:52,Microsoft-Windows-FilterManager,6,None,"File System Filter 'wcifs' (10.0, ‎1978‎-‎11‎-‎19T18:34:53.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The TermService service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The hidserv service entered the running state.
+Information,20/02/2026 22:29:52,Service Control Manager,7036,None,The SystemEventsBroker service entered the running state.
+Information,20/02/2026 22:29:51,Service Control Manager,7036,None,The BrokerInfrastructure service entered the running state.
+Information,20/02/2026 22:29:51,Service Control Manager,7036,None,The LSM service entered the running state.
+Information,20/02/2026 22:29:51,Service Control Manager,7036,None,The RpcSs service entered the running state.
+Information,20/02/2026 22:29:51,Service Control Manager,7036,None,The DcomLaunch service entered the running state.
+Information,20/02/2026 22:29:51,Service Control Manager,7036,None,The RpcEptMapper service entered the running state.
+Information,20/02/2026 22:29:51,Service Control Manager,7036,None,The Power service entered the running state.
+Information,20/02/2026 22:29:51,Service Control Manager,7036,None,The PlugPlay service entered the running state.
+Information,20/02/2026 22:29:51,Microsoft-Windows-Directory-Services-SAM,16983,None,"The security account manager is now logging periodic summary events for remote clients that call legacy password change or set RPC methods.
+
+For more information please see https://go.microsoft.com/fwlink/?linkid=2150956.
+"
+Information,20/02/2026 22:29:51,Microsoft-Windows-Directory-Services-SAM,16977,None,"The domain is configured with the following minimum password length-related settings.
+
+MinimumPasswordLength: 0
+
+RelaxMinimumPasswordLengthLimits: 0
+
+MinimumPasswordLengthAudit: -1
+
+For more information see https://go.microsoft.com/fwlink/?LinkId=2097191.
+"
+Information,20/02/2026 22:29:51,Microsoft-Windows-Directory-Services-SAM,16962,None,"Remote calls to the SAM database are being restricted using the default security descriptor: O:SYG:SYD:(A;;RC;;;BA).
+For more information please see http://go.microsoft.com/fwlink/?LinkId=787651."
+Warning,20/02/2026 22:29:49,b57nd60a,4,None,Broadcom NetXtreme Gigabit Ethernet: The network link is down.  Check to make sure the network cable is properly connected.
+Warning,20/02/2026 22:29:47,Microsoft-Windows-Wininit,15,None,Credential Guard and/or VBS Key Isolation are configured but the secure kernel is not running; continuing without them.
+Information,20/02/2026 22:29:47,Microsoft-Windows-Wininit,14,None,"Credential Guard configuration: 0x0, 0"
+Information,20/02/2026 22:29:47,b57nd60a,9,None,Broadcom NetXtreme Gigabit Ethernet #2: Network controller configured for 100Mb full-duplex link.
+Information,20/02/2026 22:29:47,Microsoft-Windows-Kernel-General,24,(11),The time zone information was refreshed with exit reason 0. Current time zone bias is -420.
+Information,20/02/2026 22:29:46,Microsoft-Windows-Ntfs,98,None,Volume \\?\Volume{10a61104-9aa3-4617-b84d-cc5ff2cc4bba} (\Device\HarddiskVolume4) is healthy.  No action is needed.
+Information,20/02/2026 22:29:46,Microsoft-Windows-Ntfs,98,None,Volume E: (\Device\HarddiskVolume6) is healthy.  No action is needed.
+Information,20/02/2026 22:29:46,Microsoft-Windows-Kernel-Processor-Power,55,(47),"Processor 3 in group 0 exposes the following power management capabilities:
+
+Idle state type: ACPI Idle (C) States (1 state(s))
+
+Performance state type: ACPI Performance (P) / Throttle (T) States
+Nominal Frequency (MHz): 3096
+Maximum performance percentage: 100
+Minimum performance percentage: 100
+Minimum throttle percentage: 12"
+Information,20/02/2026 22:29:46,Microsoft-Windows-Kernel-Processor-Power,55,(47),"Processor 2 in group 0 exposes the following power management capabilities:
+
+Idle state type: ACPI Idle (C) States (1 state(s))
+
+Performance state type: ACPI Performance (P) / Throttle (T) States
+Nominal Frequency (MHz): 3096
+Maximum performance percentage: 100
+Minimum performance percentage: 100
+Minimum throttle percentage: 12"
+Information,20/02/2026 22:29:46,Microsoft-Windows-Kernel-Processor-Power,55,(47),"Processor 1 in group 0 exposes the following power management capabilities:
+
+Idle state type: ACPI Idle (C) States (1 state(s))
+
+Performance state type: ACPI Performance (P) / Throttle (T) States
+Nominal Frequency (MHz): 3096
+Maximum performance percentage: 100
+Minimum performance percentage: 100
+Minimum throttle percentage: 12"
+Information,20/02/2026 22:29:46,Microsoft-Windows-Kernel-Processor-Power,55,(47),"Processor 0 in group 0 exposes the following power management capabilities:
+
+Idle state type: ACPI Idle (C) States (1 state(s))
+
+Performance state type: ACPI Performance (P) / Throttle (T) States
+Nominal Frequency (MHz): 3096
+Maximum performance percentage: 100
+Minimum performance percentage: 100
+Minimum throttle percentage: 12"
+Information,20/02/2026 22:29:45,b57nd60a,15,None,Broadcom NetXtreme Gigabit Ethernet: Driver initialized successfully.
+Information,20/02/2026 22:29:45,b57nd60a,15,None,Broadcom NetXtreme Gigabit Ethernet #2: Driver initialized successfully.
+Information,20/02/2026 22:29:45,Microsoft-Windows-Kernel-Power,172,(203),"Connectivity state in standby: Disconnected, Reason: NIC compliance"
+Critical,20/02/2026 22:29:45,Microsoft-Windows-Kernel-Power,41,(63),"The system has rebooted without cleanly shutting down first. This error could be caused if the system stopped responding, crashed, or lost power unexpectedly."
+Information,20/02/2026 22:29:45,Microsoft-Windows-FilterManager,6,None,"File System Filter 'npsvctrig' (10.0, ‎2015‎-‎04‎-‎02T17:42:38.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:45,Microsoft-Windows-FilterManager,6,None,"File System Filter 'FileCrypt' (10.0, ‎2088‎-‎05‎-‎24T13:57:52.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:45,Microsoft-Windows-Ntfs,98,None,Volume C: (\Device\HarddiskVolume3) is healthy.  No action is needed.
+Warning,20/02/2026 22:29:44,disk,158,None,Disk 1 has the same disk identifiers as one or more disks connected to the system. Go to Microsoft's support website (http://support.microsoft.com) and search for KB2983588 to resolve the issue.
+Information,20/02/2026 22:29:44,Microsoft-Windows-FilterManager,6,None,"File System Filter 'WdFilter' (10.0, ‎2044‎-‎02‎-‎11T02:09:52.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:44,Microsoft-Windows-FilterManager,6,None,"File System Filter 'Wof' (10.0, ‎2061‎-‎06‎-‎11T04:34:45.000000000Z) has successfully loaded and registered with Filter Manager."
+Information,20/02/2026 22:29:53,Microsoft-Windows-WinRM,10148,None,"The WinRM service is listening for WS-Management requests. 
+
+ User Action 
+ Use the following command to see the specific IPs on which WinRM is listening: 
+
+ winrm enumerate winrm/config/listener"
+Information,20/02/2026 22:29:43,Microsoft-Windows-HAL,16,None,The iommu fault reporting has been initialized.
+Information,20/02/2026 22:29:52,EventLog,6013,None,The system uptime is 8 seconds.
+Information,20/02/2026 22:29:52,EventLog,6005,None,The Event log service was started.
+Information,20/02/2026 22:29:52,EventLog,6009,None,Microsoft (R) Windows (R) 10.00. 20348  Multiprocessor Free.
+Error,20/02/2026 22:29:52,EventLog,6008,None,The previous system shutdown at 9:50:42 PM on ‎2/‎20/‎2026 was unexpected.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-General,20,(6),"The leap second configuration has been updated.
+Reason: Leap second data initialized from registry during boot
+Leap seconds enabled: true
+New leap second count: 0
+Old leap second count: 0"
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-Boot,30,(21),The firmware reported boot metrics.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-Boot,27,(33),The boot type was 0x0.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-Boot,25,(32),The boot menu policy was 0x0.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-Boot,238,(101),EFI time zone bias: 2047. Daylight flags: 0. Firmware time: ‎2026‎-‎02‎-‎20T22:29:42.000000000Z.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-Boot,20,(31),The last shutdown's success status was false. The last boot's success status was true.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-Boot,32,(58),The bootmgr spent 0 ms waiting for user input.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-Boot,18,(57),There are 0x1 boot options on this system.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-Boot,153,(62),Virtualization-based security (policies: 0) is disabled.
+Information,20/02/2026 22:29:43,Microsoft-Windows-Kernel-General,12,(1),The operating system started at system time ‎2026‎-‎02‎-‎20T15:29:43.500000000Z.
+Information,20/02/2026 22:24:07,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 22:22:34,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 22:20:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 22:17:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 22:14:07,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 22:12:34,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 22:05:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 22:04:07,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 22:02:34,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 22:02:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 21:54:06,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 21:52:34,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 21:50:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 21:47:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 21:44:06,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 21:42:34,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 21:35:44,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 21:35:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 21:32:34,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 21:32:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 21:24:06,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 21:22:33,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 21:20:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 21:17:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.
+Information,20/02/2026 21:14:06,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 21:12:33,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 21:05:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the stopped state.
+Information,20/02/2026 21:04:06,Service Control Manager,7036,None,The Network Setup Service service entered the stopped state.
+Information,20/02/2026 21:02:33,Service Control Manager,7036,None,The Network Setup Service service entered the running state.
+Information,20/02/2026 21:02:00,Service Control Manager,7036,None,The Microsoft Account Sign-in Assistant service entered the running state.

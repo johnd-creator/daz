@@ -25,12 +25,18 @@ collector:
 
 app:
   normalize_api_url: "http://localhost:8081/api/v1/collector/transform-batch"
+  parameter_api_url: "http://localhost:8081/api/v1/parameters"
   timeout: 5
+  parameter_refresh_interval_seconds: 60
 
 parameters:
+  # Fallback-only mapping if parameter API is unavailable at startup.
   # Using HOLDING REGISTERS (3100-3150 range) - from production config
   - code: "SO2"
     register: 3150
+    register_type: "holding"
+    word_order: "big"
+    byte_order: "big"
     data_type: "float"
     description: "Sulfur Dioxide"
     unit: "mg/Nm³"
@@ -94,6 +100,9 @@ parameters:
 
   - code: "CO"
     register: 3126
+    register_type: "holding"
+    word_order: "big"
+    byte_order: "big"
     data_type: "float"
     description: "Carbon Monoxide"
     unit: "mg/Nm³"

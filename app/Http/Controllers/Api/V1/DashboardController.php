@@ -17,6 +17,11 @@ class DashboardController extends Controller
 {
     private const SENSOR_OFFLINE_THRESHOLD_SECONDS = 15;
 
+    private const DASHBOARD_PARAMETERS = [
+        'SO2', 'NOx', 'O2', 'PM', 'Hg', 'CO2', 'Laju_alir',
+        'NO', 'NO2', 'CO', 'Flow', 'Temp', 'Humidity', 'Pressure',
+    ];
+
     public function summary(): JsonResponse
     {
         try {
@@ -68,6 +73,7 @@ class DashboardController extends Controller
                 'alerts' => $this->buildMaintenanceAlerts($cerobongs),
                 'latest_readings' => [],
                 'sensor_status_by_cerobong' => $this->buildUnknownSensorStatusMap($cerobongs),
+                'collector_diagnostics_by_cerobong' => [],
                 'last_updated' => $lastUpdated,
             ];
             $meta = [
@@ -78,6 +84,7 @@ class DashboardController extends Controller
             try {
                 $liveData['latest_readings'] = $this->getLatestReadingsForAllCerobongs($cerobongs);
                 $liveData['sensor_status_by_cerobong'] = $this->buildSensorStatusByCerobong($cerobongs);
+                $liveData['collector_diagnostics_by_cerobong'] = $this->buildCollectorDiagnosticsByCerobong($cerobongs);
 
                 if ($this->hasRecentPipelineFailures($cerobongs)) {
                     $meta['data_status'] = 'degraded';
@@ -161,6 +168,7 @@ class DashboardController extends Controller
                     'status' => $cerobong->status,
                     'send_to_klhk' => $cerobong->send_to_klhk,
                     'is_under_maintenance' => $cerobong->is_under_maintenance,
+                    'collector_diagnostics' => $this->buildCollectorDiagnosticsForStack($cerobong->stack_id),
                     'parameters' => $parameters,
                 ];
             }
@@ -245,11 +253,9 @@ class DashboardController extends Controller
 
         $allLatestData = DB::connection('pgsql_qdb')
             ->table('data_realtime')
-            ->selectRaw('DISTINCT ON (stack_id, parameter_code) stack_id, parameter_code, value_final, waktu')
+            ->selectRaw('DISTINCT ON (stack_id, parameter_code) stack_id, parameter_code, value_final, transformation_status, waktu')
             ->whereIn('stack_id', $stackIds)
             ->whereIn('parameter_code', $parameters)
-            ->where('transformation_status', 'ok')
-            ->whereNotNull('value_final')
             ->orderBy('stack_id')
             ->orderBy('parameter_code')
             ->orderBy('waktu', 'desc')
@@ -268,7 +274,7 @@ class DashboardController extends Controller
             foreach ($parameters as $param) {
                 $data = $stackDataMap->get($param);
 
-                if ($data) {
+                if ($data && $data->transformation_status === 'ok' && $data->value_final !== null) {
                     $readings[$cerobong->code][$param] = [
                         'value' => $this->roundParameterValue($param, $data->value_final),
                         'waktu' => $data->waktu,
@@ -312,10 +318,11 @@ class DashboardController extends Controller
             ->selectRaw("
                 stack_id,
                 MAX(waktu) as last_sensor_reading_at,
-                BOOL_OR(transformation_status = 'failed') as has_failed_transform
+                BOOL_OR(transformation_status = 'failed' AND waktu >= ?) as has_failed_transform
             ")
             ->whereIn('stack_id', $stackIds)
             ->groupBy('stack_id')
+            ->addBinding(now()->subSeconds(self::SENSOR_OFFLINE_THRESHOLD_SECONDS), 'select')
             ->get()
             ->keyBy('stack_id');
 
@@ -343,18 +350,114 @@ class DashboardController extends Controller
         return $statusByCerobong;
     }
 
+    private function buildCollectorDiagnosticsByCerobong(Collection $cerobongs): array
+    {
+        $diagnostics = [];
+
+        foreach ($cerobongs as $cerobong) {
+            $diagnostics[$cerobong->code] = $this->buildCollectorDiagnosticsForStack($cerobong->stack_id);
+        }
+
+        return $diagnostics;
+    }
+
+    private function buildCollectorDiagnosticsForStack(?string $stackId): array
+    {
+        if ($stackId === null || $stackId === '') {
+            return [
+                'has_recent_instability' => false,
+                'unstable_parameters' => [],
+            ];
+        }
+
+        $recentWindow = now()->subMinutes(5);
+
+        $recentStats = DB::connection('pgsql_qdb')
+            ->table('data_realtime')
+            ->selectRaw("
+                parameter_code,
+                SUM(CASE WHEN transformation_status = 'failed' THEN 1 ELSE 0 END) as failed_count,
+                SUM(CASE WHEN transformation_status = 'ok' THEN 1 ELSE 0 END) as ok_count,
+                MAX(waktu) as latest_event_at,
+                MAX(CASE WHEN transformation_status = 'ok' THEN waktu END) as latest_ok_at,
+                MAX(CASE WHEN transformation_status = 'failed' THEN waktu END) as latest_failed_at
+            ")
+            ->where('stack_id', $stackId)
+            ->where('waktu', '>=', $recentWindow)
+            ->groupBy('parameter_code')
+            ->get();
+
+        if ($recentStats->isEmpty()) {
+            return [
+                'has_recent_instability' => false,
+                'unstable_parameters' => [],
+            ];
+        }
+
+        $latestStatusByParameter = DB::connection('pgsql_qdb')
+            ->table('data_realtime')
+            ->selectRaw('DISTINCT ON (parameter_code) parameter_code, transformation_status, waktu')
+            ->where('stack_id', $stackId)
+            ->where('waktu', '>=', $recentWindow)
+            ->orderBy('parameter_code')
+            ->orderBy('waktu', 'desc')
+            ->get()
+            ->keyBy('parameter_code');
+
+        $unstableParameters = $recentStats
+            ->map(function ($stat) use ($latestStatusByParameter): ?array {
+                $failedCount = (int) ($stat->failed_count ?? 0);
+                $okCount = (int) ($stat->ok_count ?? 0);
+
+                if ($failedCount === 0) {
+                    return null;
+                }
+
+                $latest = $latestStatusByParameter->get($stat->parameter_code);
+                $latestStatus = $latest->transformation_status ?? 'unknown';
+                $stability = $latestStatus === 'failed'
+                    ? 'failing'
+                    : ($okCount > 0 ? 'recovering' : 'unstable');
+
+                return [
+                    'parameter_code' => $stat->parameter_code,
+                    'latest_status' => $latestStatus,
+                    'stability' => $stability,
+                    'recent_failed_count' => $failedCount,
+                    'recent_ok_count' => $okCount,
+                    'latest_event_at' => $stat->latest_event_at
+                        ? Carbon::parse($stat->latest_event_at)->toIso8601String()
+                        : null,
+                    'latest_ok_at' => $stat->latest_ok_at
+                        ? Carbon::parse($stat->latest_ok_at)->toIso8601String()
+                        : null,
+                    'latest_failed_at' => $stat->latest_failed_at
+                        ? Carbon::parse($stat->latest_failed_at)->toIso8601String()
+                        : null,
+                ];
+            })
+            ->filter()
+            ->sortByDesc('latest_event_at')
+            ->values()
+            ->all();
+
+        return [
+            'has_recent_instability' => count($unstableParameters) > 0,
+            'unstable_parameters' => $unstableParameters,
+        ];
+    }
+
     private function getLatestParameterData(string $stackId, string $parameterCode): ?array
     {
         $data = DB::connection('pgsql_qdb')
             ->table('data_realtime')
+            ->select('value_final', 'transformation_status', 'waktu')
             ->where('stack_id', $stackId)
             ->where('parameter_code', $parameterCode)
-            ->where('transformation_status', 'ok')
-            ->whereNotNull('value_final')
             ->orderBy('waktu', 'desc')
             ->first();
 
-        if (! $data) {
+        if (! $data || $data->transformation_status !== 'ok' || $data->value_final === null) {
             return null;
         }
 
@@ -414,56 +517,81 @@ class DashboardController extends Controller
         return round($value, $decimals);
     }
 
+    private function roundNullableParameterValue(string $parameterCode, mixed $value): ?float
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return $this->roundParameterValue($parameterCode, (float) $value);
+    }
+
     public function raw(): JsonResponse
     {
-        $cacheKey = 'dashboard:raw';
-
-        $data = Cache::remember($cacheKey, now()->addMinute(), function () {
-            $cerobongs = Cerobong::with('parameters')->get();
-
-            $readings = [];
-            foreach ($cerobongs as $cerobong) {
-                $parameters = [
-                    'SO2', 'NOx', 'O2', 'PM', 'Hg', 'CO2', 'Laju_alir',
-                    'NO', 'NO2', 'CO', 'Flow', 'Temp', 'Humidity', 'Pressure',
-                ];
-
-                $readings[$cerobong->code] = [];
-                foreach ($parameters as $param) {
-                    $data = DB::connection('pgsql_qdb')
-                        ->table('data_realtime')
-                        ->select('value', 'value_normalisasi', 'value_correction', 'value_final', 'transformation_status', 'waktu')
-                        ->where('stack_id', $cerobong->stack_id)
-                        ->where('parameter_code', $param)
-                        ->orderBy('waktu', 'desc')
-                        ->first();
-
-                    if ($data) {
-                        $decimals = $param === 'Hg' ? 4 : 2;
-                        $readings[$cerobong->code][$param] = [
-                            'value_raw' => round($data->value, $decimals),
-                            'value_normalisasi' => $data->value_normalisasi !== null ? round($data->value_normalisasi, $decimals) : null,
-                            'value_correction' => $data->value_correction !== null ? round($data->value_correction, $decimals) : null,
-                            'value_final' => $data->value_final !== null ? round($data->value_final, $decimals) : null,
-                            'transformation_status' => $data->transformation_status,
-                            'waktu' => $data->waktu,
-                        ];
-                    } else {
-                        $readings[$cerobong->code][$param] = null;
-                    }
-                }
-            }
-
-            return [
-                'cerobongs' => $cerobongs,
-                'readings' => $readings,
-            ];
+        $cerobongs = Cache::remember('dashboard:raw:cerobongs', now()->addMinute(), function () {
+            return Cerobong::with('parameters')->get();
         });
+
+        $readings = $this->getLatestRawReadingsForCerobongs($cerobongs);
 
         return response()->json([
             'success' => true,
-            'data' => $data,
+            'data' => [
+                'cerobongs' => $cerobongs,
+                'readings' => $readings,
+            ],
         ]);
+    }
+
+    private function getLatestRawReadingsForCerobongs(Collection $cerobongs): array
+    {
+        $readings = [];
+        $stackIds = $cerobongs->pluck('stack_id')->filter()->unique()->values()->all();
+
+        foreach ($cerobongs as $cerobong) {
+            $readings[$cerobong->code] = [];
+            foreach (self::DASHBOARD_PARAMETERS as $parameterCode) {
+                $readings[$cerobong->code][$parameterCode] = null;
+            }
+        }
+
+        if (count($stackIds) === 0) {
+            return $readings;
+        }
+
+        $latestRows = DB::connection('pgsql_qdb')
+            ->table('data_realtime')
+            ->selectRaw('DISTINCT ON (stack_id, parameter_code) stack_id, parameter_code, value, value_normalisasi, value_correction, value_final, transformation_status, waktu')
+            ->whereIn('stack_id', $stackIds)
+            ->whereIn('parameter_code', self::DASHBOARD_PARAMETERS)
+            ->orderBy('stack_id')
+            ->orderBy('parameter_code')
+            ->orderBy('waktu', 'desc')
+            ->get()
+            ->groupBy('stack_id');
+
+        foreach ($cerobongs as $cerobong) {
+            $stackData = $latestRows->get($cerobong->stack_id, collect())->keyBy('parameter_code');
+
+            foreach (self::DASHBOARD_PARAMETERS as $parameterCode) {
+                $data = $stackData->get($parameterCode);
+
+                if (! $data) {
+                    continue;
+                }
+
+                $readings[$cerobong->code][$parameterCode] = [
+                    'value_raw' => $this->roundNullableParameterValue($parameterCode, $data->value),
+                    'value_normalisasi' => $this->roundNullableParameterValue($parameterCode, $data->value_normalisasi),
+                    'value_correction' => $this->roundNullableParameterValue($parameterCode, $data->value_correction),
+                    'value_final' => $this->roundNullableParameterValue($parameterCode, $data->value_final),
+                    'transformation_status' => $data->transformation_status,
+                    'waktu' => $data->waktu,
+                ];
+            }
+        }
+
+        return $readings;
     }
 
     /**
